@@ -136,6 +136,18 @@ language sql security definer set search_path = public as $$
 $$;
 revoke execute on function public.adjust_size_stock(uuid, text, int) from public, anon, authenticated;
 
+-- ---------- Data API pristup (RLS ispod određuje šta ko vidi) ----------
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.categories, public.products to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select on public.orders, public.order_items to authenticated;
+grant insert, update, delete on public.categories, public.products to authenticated;
+grant update on public.orders to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.adjust_size_stock(uuid, text, int) to service_role;
+
 -- ---------- Pravila pristupa ----------
 alter table public.categories enable row level security;
 alter table public.products enable row level security;

@@ -121,6 +121,7 @@ create table public.order_items (
   quantity int not null check (quantity > 0)
 );
 create index on public.order_items(order_id);
+create index on public.order_items(product_id);
 
 -- Menja stanje jedne veličine (delta < 0 skida, > 0 vraća); nikad ispod nule.
 create or replace function public.adjust_size_stock(p_id uuid, p_size text, delta int) returns void
@@ -156,20 +157,24 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
 create policy "catalog read" on public.categories for select using (true);
-create policy "catalog read" on public.products for select using (active or public.is_admin());
-create policy "admin write" on public.categories for all using (public.is_admin()) with check (public.is_admin());
-create policy "admin write" on public.products for all using (public.is_admin()) with check (public.is_admin());
+create policy "catalog read" on public.products for select using (active or (select public.is_admin()));
+create policy "admin write" on public.categories for insert with check ((select public.is_admin()));
+create policy "admin update" on public.categories for update using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin delete" on public.categories for delete using ((select public.is_admin()));
+create policy "admin write" on public.products for insert with check ((select public.is_admin()));
+create policy "admin update" on public.products for update using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admin delete" on public.products for delete using ((select public.is_admin()));
 
-create policy "own profile read" on public.profiles for select using (id = auth.uid() or public.is_admin());
-create policy "own profile update" on public.profiles for update using (id = auth.uid())
-  with check (id = auth.uid() and is_admin = (select p.is_admin from public.profiles p where p.id = auth.uid()));
+create policy "own profile read" on public.profiles for select using (id = (select auth.uid()) or (select public.is_admin()));
+create policy "own profile update" on public.profiles for update using (id = (select auth.uid()))
+  with check (id = (select auth.uid()) and is_admin = (select p.is_admin from public.profiles p where p.id = (select auth.uid())));
 
 create policy "own orders" on public.orders for select using (
-  user_id = auth.uid() or lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')) or public.is_admin());
-create policy "admin orders" on public.orders for update using (public.is_admin()) with check (public.is_admin());
+  user_id = (select auth.uid()) or lower(email) = lower(coalesce((select auth.jwt()) ->> 'email', '')) or (select public.is_admin()));
+create policy "admin orders" on public.orders for update using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy "own order items" on public.order_items for select using (
   exists (select 1 from public.orders o where o.id = order_id and (
-    o.user_id = auth.uid() or lower(o.email) = lower(coalesce(auth.jwt() ->> 'email', '')) or public.is_admin())));
+    o.user_id = (select auth.uid()) or lower(o.email) = lower(coalesce((select auth.jwt()) ->> 'email', '')) or (select public.is_admin()))));
 
 -- ---------- Slike proizvoda ----------
 insert into storage.buckets (id, name, public) values ('products', 'products', true) on conflict (id) do nothing;

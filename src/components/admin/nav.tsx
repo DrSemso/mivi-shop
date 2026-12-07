@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, ShoppingBag, Tags } from "lucide-react";
+import { Baby, LayoutDashboard, Package, ShoppingBag, Tags } from "lucide-react";
 import { Logo } from "../logo";
 
 const items = [
@@ -10,6 +10,7 @@ const items = [
   { href: "/admin/narudzbe", label: "Porudžbine", icon: ShoppingBag },
   { href: "/admin/proizvodi", label: "Proizvodi", icon: Package },
   { href: "/admin/kategorije", label: "Kategorije", icon: Tags },
+  { href: "/admin/uzrasti", label: "Uzrasti i prilike", icon: Baby },
 ];
 
 export function AdminNav({ email }: { email: string }) {

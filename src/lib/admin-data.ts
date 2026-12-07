@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { demoCategories, demoProducts } from "./demo-catalog";
 import { isDemo } from "./env";
 import { getSession } from "./auth";
-import { normalize } from "./data";
+import { defaultGroups, normalize } from "./data";
 import { createSupabaseAdmin } from "./supabase/server";
-import type { Category, Order, Product } from "./types";
+import type { Category, MenuGroup, Order, Product } from "./types";
 
 // Podaci za admin panel. Svaka funkcija prvo proverava admin prava. U demo režimu čita primer i ne upisuje.
 
@@ -58,6 +58,28 @@ export async function adminCategories(): Promise<(Category & { count: number })[
   const counts = new Map<string, number>();
   for (const r of rows ?? []) if (r.category_id) counts.set(r.category_id, (counts.get(r.category_id) ?? 0) + 1);
   return (data as Category[]).map((c) => ({ ...c, count: counts.get(c.id) ?? 0 }));
+}
+
+type CountedGroup = MenuGroup & { count: number };
+
+/** Uzrasti i prilike za admin, sa brojem artikala u svakom. */
+export async function adminGroups(): Promise<{ ages: CountedGroup[]; occasions: CountedGroup[] }> {
+  await requireAdmin();
+  let groups = defaultGroups();
+  let rows: { age_groups: string[]; occasions: string[] }[] = demoProducts;
+  if (!isDemo) {
+    const db = createSupabaseAdmin();
+    const [{ data, error }, { data: prods }] = await Promise.all([
+      db.from("menu_groups").select("*").order("sort").order("label"),
+      db.from("products").select("age_groups,occasions").range(0, 4999),
+    ]);
+    if (error) throw error;
+    groups = data as MenuGroup[];
+    rows = prods ?? [];
+  }
+  const count = (g: MenuGroup) => rows.filter((r) => (g.kind === "uzrast" ? r.age_groups : r.occasions)?.includes(g.slug)).length;
+  const withCount = groups.map((g) => ({ ...g, count: count(g) }));
+  return { ages: withCount.filter((g) => g.kind === "uzrast"), occasions: withCount.filter((g) => g.kind === "prilika") };
 }
 
 /** Vrsta i njeni artikli po redosledu iz prodavnice (position). */

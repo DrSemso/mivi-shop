@@ -26,6 +26,8 @@ export const shop = {
     "Plaćanje pouzećem, kad paket stigne",
     "Zamena veličine u roku od 14 dana",
   ],
+  // Podrazumevani uzrasti i prilike: koriste se samo u demo režimu i kao početni unos u bazi.
+  // Na živom sajtu se uređuju u adminu (Uzrasti i prilike), tabela menu_groups.
   // Uzrasti (glavni meni). slug ide u URL: /uzrast/mali
   ageGroups: [
     { slug: "bebe", label: "Bebe", range: "0–24 meseca", text: "Mekani bodi, zeke i kompleti za prve dane i mesece." },

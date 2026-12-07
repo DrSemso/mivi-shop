@@ -6,7 +6,6 @@ import { requireAdmin } from "@/lib/admin-data";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { sendStatusEmail } from "@/lib/email";
 import { parseAmount, slugify } from "@/lib/format";
-import { shop } from "@/shop.config";
 import type { Order, OrderStatus, SizeChart, SizeOption } from "@/lib/types";
 
 export type FormState = { ok: boolean; message: string } | null;
@@ -69,8 +68,10 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
       }
     : null;
 
-  const ages = f.getAll("age_groups").map(String).filter((a) => shop.ageGroups.some((x) => x.slug === a));
-  const occasions = f.getAll("occasions").map(String).filter((o) => shop.occasions.some((x) => x.slug === o));
+  const { data: groups } = await createSupabaseAdmin().from("menu_groups").select("kind,slug");
+  const known = (kind: string, slug: string) => (groups ?? []).some((g) => g.kind === kind && g.slug === slug);
+  const ages = f.getAll("age_groups").map(String).filter((a) => known("uzrast", a));
+  const occasions = f.getAll("occasions").map(String).filter((o) => known("prilika", o));
 
   try {
     // Redosled slika: postojeće (u redosledu iz forme), pa nove.
@@ -182,6 +183,64 @@ export async function saveProductOrder(categoryId: string, ids: string[]): Promi
   }
   revalidatePath("/", "layout");
   return { ok: true, message: "Raspored je sačuvan i već se vidi u prodavnici." };
+}
+
+// ---------- Uzrasti i prilike ----------
+const KINDS = ["uzrast", "prilika"] as const;
+
+export async function saveGroup(_: FormState, f: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  if (admin.demo) return { ok: false, message: DEMO_MSG };
+  const id = opt(f, "id");
+  const kind = str(f, "kind") as (typeof KINDS)[number];
+  const label = str(f, "label");
+  if (!KINDS.includes(kind)) return { ok: false, message: "Nepoznata vrsta." };
+  if (!label) return { ok: false, message: "Upišite naziv." };
+  const db = createSupabaseAdmin();
+  const fields = { label, range: kind === "uzrast" ? opt(f, "range") : null, text: kind === "uzrast" ? opt(f, "text") : null };
+  if (id) {
+    // Slug (adresa stranice) ostaje isti i kad se naziv promeni, da linkovi i artikli ne pucaju.
+    const { error } = await db.from("menu_groups").update(fields).eq("id", id);
+    if (error) return { ok: false, message: "Nije sačuvano: " + error.message };
+  } else {
+    const base = slugify(label) || kind;
+    const { data: taken } = await db.from("menu_groups").select("slug").eq("kind", kind);
+    let slug = base;
+    for (let i = 2; (taken ?? []).some((t) => t.slug === slug); i++) slug = `${base}-${i}`;
+    const { data: last } = await db.from("menu_groups").select("sort").eq("kind", kind).order("sort", { ascending: false }).limit(1).maybeSingle();
+    const { error } = await db.from("menu_groups").insert({ ...fields, kind, slug, sort: (last?.sort ?? 0) + 1 });
+    if (error) return { ok: false, message: "Nije sačuvano: " + error.message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: id ? "Sačuvano." : `Dodato: ${label}` };
+}
+
+export async function deleteGroup(f: FormData) {
+  const admin = await requireAdmin();
+  if (admin.demo) return;
+  const db = createSupabaseAdmin();
+  const { data: g } = await db.from("menu_groups").select("kind,slug").eq("id", str(f, "id")).maybeSingle();
+  if (!g) return;
+  // Skini oznaku sa artikala, pa obriši stavku iz menija. Artikli ostaju u prodavnici.
+  const col = g.kind === "uzrast" ? "age_groups" : "occasions";
+  const { data: prods } = await db.from("products").select(`id,${col}`).contains(col, [g.slug]);
+  for (const p of (prods ?? []) as unknown as Record<string, string[] | string>[]) {
+    await db.from("products").update({ [col]: (p[col] as string[]).filter((s) => s !== g.slug) }).eq("id", p.id as string);
+  }
+  await db.from("menu_groups").delete().eq("id", str(f, "id"));
+  revalidatePath("/", "layout");
+}
+
+export async function saveGroupOrder(ids: string[]): Promise<FormState> {
+  const admin = await requireAdmin();
+  if (admin.demo) return { ok: false, message: DEMO_MSG };
+  const db = createSupabaseAdmin();
+  for (const [i, id] of ids.entries()) {
+    const { error } = await db.from("menu_groups").update({ sort: i + 1 }).eq("id", id);
+    if (error) return { ok: false, message: "Redosled nije sačuvan: " + error.message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Redosled je sačuvan." };
 }
 
 // ---------- Porudžbine ----------

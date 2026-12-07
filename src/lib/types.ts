@@ -6,6 +6,16 @@ export type Category = {
   sort: number;
 };
 
+export type MenuGroup = {
+  id: string;
+  kind: "uzrast" | "prilika";
+  slug: string;
+  label: string;
+  range: string | null;
+  text: string | null;
+  sort: number;
+};
+
 export type SizeOption = { label: string; stock: number };
 export type SizeChart = { columns: string[]; rows: string[][] };
 

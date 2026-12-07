@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { getAllSizes, getCategories, getProducts, type ProductQuery, type ProductSort } from "@/lib/data";
+import { getAllSizes, getCategories, getGroups, getProducts, type ProductQuery, type ProductSort } from "@/lib/data";
 import { ProductCard } from "./product-card";
 import { SortSelect } from "./sort-select";
-import { shop } from "@/shop.config";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -19,7 +18,7 @@ export async function Catalog({ path, sp, fixed = {}, title, intro }: {
   title: string;
   intro?: string | null;
 }) {
-  const [categories, sizes] = await Promise.all([getCategories(), getAllSizes()]);
+  const [categories, sizes, { ages, occasions }] = await Promise.all([getCategories(), getAllSizes(), getGroups()]);
   const age = fixed.age ?? one(sp.uzrast);
   const occasion = fixed.occasion ?? one(sp.prilika);
   const vrsta = one(sp.vrsta);
@@ -64,13 +63,13 @@ export async function Catalog({ path, sp, fixed = {}, title, intro }: {
         {!fixed.age && (
           <Row label="Uzrast">
             <Link href={href({ uzrast: null })} className={chip(!age)}>Svi</Link>
-            {shop.ageGroups.map((a) => <Link key={a.slug} href={href({ uzrast: a.slug })} className={chip(age === a.slug)}>{a.label}</Link>)}
+            {ages.map((a) => <Link key={a.slug} href={href({ uzrast: a.slug })} className={chip(age === a.slug)}>{a.label}</Link>)}
           </Row>
         )}
         {!fixed.occasion && (
           <Row label="Prilika">
             <Link href={href({ prilika: null })} className={chip(!occasion)}>Sve</Link>
-            {shop.occasions.map((o) => <Link key={o.slug} href={href({ prilika: o.slug })} className={chip(occasion === o.slug)}>{o.label}</Link>)}
+            {occasions.map((o) => <Link key={o.slug} href={href({ prilika: o.slug })} className={chip(occasion === o.slug)}>{o.label}</Link>)}
           </Row>
         )}
         {!fixed.categoryId && (

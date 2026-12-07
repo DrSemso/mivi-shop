@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { shop } from "@/shop.config";
+import { getGroups } from "@/lib/data";
 
-export function Footer() {
+export async function Footer() {
+  const { ages } = await getGroups();
   const year = new Date().getFullYear();
   return (
     <footer className="mt-24 bg-dark text-on-dark">
@@ -14,7 +16,7 @@ export function Footer() {
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] opacity-70">Kupovina</p>
           <ul className="mt-4 space-y-2 text-[14px]">
-            {shop.ageGroups.map((a) => <li key={a.slug}><Link href={`/uzrast/${a.slug}`} className="hover:underline">{a.label}</Link></li>)}
+            {ages.map((a) => <li key={a.slug}><Link href={`/uzrast/${a.slug}`} className="hover:underline">{a.label}</Link></li>)}
             <li><Link href="/novo" className="hover:underline">Novo</Link></li>
             <li><Link href="/akcija" className="hover:underline">Akcija</Link></li>
           </ul>

@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { ArrowRight, Banknote, Repeat, Ruler, Truck } from "lucide-react";
-import { getProducts } from "@/lib/data";
+import { getGroups, getProducts } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { shop } from "@/shop.config";
 
 export const revalidate = 300;
 
 const ageColors = ["bg-sand/60", "bg-olive/20", "bg-navy/12"];
+const ageCols: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
 const icons = [Banknote, Truck, Repeat, Ruler];
 
 export default async function Home() {
-  const [featured, fresh] = await Promise.all([getProducts({ featured: true, limit: 8 }), getProducts({ isNew: true, limit: 4 })]);
+  const [featured, fresh, { ages, occasions }] = await Promise.all([getProducts({ featured: true, limit: 8 }), getProducts({ isNew: true, limit: 4 }), getGroups()]);
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy">
@@ -36,9 +37,9 @@ export default async function Home() {
         <div className="flex items-end justify-between gap-4">
           <h2 className="h-display text-[30px] sm:text-[36px]">Kupujte po uzrastu</h2>
         </div>
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {shop.ageGroups.map((a, i) => (
-            <Link key={a.slug} href={`/uzrast/${a.slug}`} className={`group flex min-h-[220px] flex-col justify-between rounded-[14px] p-7 ${ageColors[i]}`}>
+        <div className={`mt-8 grid grid-cols-1 gap-4 ${ageCols[ages.length] ?? "sm:grid-cols-2 lg:grid-cols-3"}`}>
+          {ages.map((a, i) => (
+            <Link key={a.slug} href={`/uzrast/${a.slug}`} className={`group flex min-h-[220px] flex-col justify-between rounded-[14px] p-7 ${ageColors[i % ageColors.length]}`}>
               <div>
                 <p className="text-[13px] font-semibold text-olive">{a.range}</p>
                 <h3 className="mt-1 font-serif text-[30px] font-semibold text-navy">{a.label}</h3>
@@ -53,7 +54,7 @@ export default async function Home() {
       <section className="container-x">
         <h2 className="h-display text-[26px]">Za svaku priliku</h2>
         <div className="mt-5 flex flex-wrap gap-2.5">
-          {shop.occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="chip px-5 py-2.5 text-[15px]">{o.label}</Link>)}
+          {occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="chip px-5 py-2.5 text-[15px]">{o.label}</Link>)}
         </div>
       </section>
 

@@ -3,7 +3,8 @@ import { cache } from "react";
 import { demoCategories, demoProducts } from "./demo-catalog";
 import { isDemo } from "./env";
 import { createSupabasePublic } from "./supabase/server";
-import type { Category, Product } from "./types";
+import type { Category, MenuGroup, Product } from "./types";
+import { shop } from "@/shop.config";
 
 // Čitanje kataloga. Sa podešenim Supabase-om ide u bazu, bez njega čita primer kataloga.
 
@@ -43,6 +44,23 @@ export const getCategories = cache(async (): Promise<Category[]> => {
   const { data, error } = await createSupabasePublic().from("categories").select("*").order("sort").order("name");
   if (error) throw error;
   return data as Category[];
+});
+
+/** Uzrasti i prilike iz baze (admin ih uređuje). Bez baze, ili ako tabela još ne postoji, čita podrazumevane iz shop.config. */
+export function defaultGroups(): MenuGroup[] {
+  return [
+    ...shop.ageGroups.map((a, i) => ({ id: `u-${a.slug}`, kind: "uzrast" as const, slug: a.slug, label: a.label, range: a.range, text: a.text, sort: i + 1 })),
+    ...shop.occasions.map((o, i) => ({ id: `p-${o.slug}`, kind: "prilika" as const, slug: o.slug, label: o.label, range: null, text: null, sort: i + 1 })),
+  ];
+}
+
+export const getGroups = cache(async (): Promise<{ ages: MenuGroup[]; occasions: MenuGroup[] }> => {
+  let all = defaultGroups();
+  if (!isDemo) {
+    const { data, error } = await createSupabasePublic().from("menu_groups").select("*").order("sort").order("label");
+    if (!error && data) all = data as MenuGroup[];
+  }
+  return { ages: all.filter((g) => g.kind === "uzrast"), occasions: all.filter((g) => g.kind === "prilika") };
 });
 
 export async function getCategoryBySlug(slug: string) {

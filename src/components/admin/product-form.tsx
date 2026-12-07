@@ -4,17 +4,18 @@ import { useActionState, useState } from "react";
 import { ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
 import { saveProduct } from "@/app/admin/actions";
 import { SizeEditor } from "./size-editor";
-import type { Category, Product, SizeChart, SizeOption } from "@/lib/types";
-import { shop } from "@/shop.config";
+import type { Category, MenuGroup, Product, SizeChart, SizeOption } from "@/lib/types";
 
 type Props = {
   product?: Product;
   categories: Category[];
+  ages: MenuGroup[];
+  occasions: MenuGroup[];
   copyFrom: { id: string; title: string; size_chart: SizeChart | null; sizes: SizeOption[] }[];
 };
 
 // Jedna stranica za unos modela. Obavezno: naziv, cena i bar jedna veličina sa stanjem.
-export function ProductForm({ product: p, categories, copyFrom }: Props) {
+export function ProductForm({ product: p, categories, ages, occasions, copyFrom }: Props) {
   const [state, action, pending] = useActionState(saveProduct, null);
   const [keep, setKeep] = useState<string[]>(p?.images ?? []);
   const [fresh, setFresh] = useState<string[]>([]);
@@ -125,9 +126,9 @@ export function ProductForm({ product: p, categories, copyFrom }: Props) {
           <fieldset>
             <legend className="label">Uzrast</legend>
             <div className="space-y-1.5">
-              {shop.ageGroups.map((a) => (
+              {ages.map((a) => (
                 <label key={a.slug} className="flex items-center gap-2 text-[14px]">
-                  <input type="checkbox" name="age_groups" value={a.slug} defaultChecked={p?.age_groups.includes(a.slug)} /> {a.label} <span className="text-muted">({a.range})</span>
+                  <input type="checkbox" name="age_groups" value={a.slug} defaultChecked={p?.age_groups.includes(a.slug)} /> {a.label} {a.range && <span className="text-muted">({a.range})</span>}
                 </label>
               ))}
             </div>
@@ -135,7 +136,7 @@ export function ProductForm({ product: p, categories, copyFrom }: Props) {
           <fieldset>
             <legend className="label">Prilika</legend>
             <div className="space-y-1.5">
-              {shop.occasions.map((o) => (
+              {occasions.map((o) => (
                 <label key={o.slug} className="flex items-center gap-2 text-[14px]">
                   <input type="checkbox" name="occasions" value={o.slug} defaultChecked={p?.occasions.includes(o.slug)} /> {o.label}
                 </label>

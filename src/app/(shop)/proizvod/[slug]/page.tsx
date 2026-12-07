@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Banknote, Repeat, Truck } from "lucide-react";
-import { getProductBySlug, getProducts } from "@/lib/data";
+import { getGroups, getProductBySlug, getProducts } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { Price } from "@/components/price";
 import { AddToCart } from "@/components/add-to-cart";
 import { Gallery } from "@/components/gallery";
 import { SizeChartTable } from "@/components/size-chart";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
-import { ageLabel, money, occasionLabel } from "@/lib/format";
+import { money } from "@/lib/format";
 import { SITE_URL } from "@/lib/env";
 import { totalStock } from "@/lib/types";
 import { shop } from "@/shop.config";
@@ -33,15 +33,18 @@ export default async function Page({ params }: P) {
   const p = await getProductBySlug((await params).slug);
   if (!p) notFound();
   const related = (await getProducts({ age: p.age_groups[0], excludeId: p.id, limit: 4 })).items;
+  const groups = await getGroups();
+  const ageLabel = (s: string) => groups.ages.find((g) => g.slug === s)?.label;
+  const occasionLabel = (s: string) => groups.occasions.find((g) => g.slug === s)?.label;
   const inStock = totalStock(p) > 0;
-  const age = p.age_groups[0];
+  const age = p.age_groups.find((s) => ageLabel(s));
 
   const details = [
     ["Boja", p.color],
     ["Materijal", p.material],
     ["Održavanje", p.care],
-    ["Uzrast", p.age_groups.map(ageLabel).join(", ") || null],
-    ["Prilika", p.occasions.map(occasionLabel).join(", ") || null],
+    ["Uzrast", p.age_groups.map(ageLabel).filter(Boolean).join(", ") || null],
+    ["Prilika", p.occasions.map(occasionLabel).filter(Boolean).join(", ") || null],
   ].filter(([, v]) => v) as [string, string][];
 
   return (
@@ -69,7 +72,7 @@ export default async function Page({ params }: P) {
           },
           breadcrumbJsonLd([
             { name: "Početna", path: "/" },
-            ...(age ? [{ name: ageLabel(age), path: `/uzrast/${age}` }] : []),
+            ...(age ? [{ name: ageLabel(age)!, path: `/uzrast/${age}` }] : []),
             { name: p.title },
           ]),
         ]}

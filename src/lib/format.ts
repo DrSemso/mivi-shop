@@ -32,5 +32,3 @@ export function slugify(s: string) {
     .slice(0, 80);
 }
 
-export const ageLabel = (slug: string) => shop.ageGroups.find((a) => a.slug === slug)?.label ?? slug;
-export const occasionLabel = (slug: string) => shop.occasions.find((o) => o.slug === slug)?.label ?? slug;

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { adminCategories, adminChartTemplates, adminProduct } from "@/lib/admin-data";
+import { adminCategories, adminChartTemplates, adminGroups, adminProduct } from "@/lib/admin-data";
 import { ProductForm } from "@/components/admin/product-form";
 import { deleteProduct } from "@/app/admin/actions";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [p, categories, copyFrom] = await Promise.all([adminProduct(id), adminCategories(), adminChartTemplates()]);
+  const [p, categories, copyFrom, { ages, occasions }] = await Promise.all([adminProduct(id), adminCategories(), adminChartTemplates(), adminGroups()]);
   if (!p) notFound();
   return (
     <div className="space-y-6">
@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <form action={deleteProduct}><input type="hidden" name="id" value={p.id} /><button className="text-danger link">Ukloni proizvod</button></form>
         </div>
       </div>
-      <ProductForm product={p} categories={categories} copyFrom={copyFrom} />
+      <ProductForm product={p} categories={categories} ages={ages} occasions={occasions} copyFrom={copyFrom} />
     </div>
   );
 }

@@ -8,11 +8,12 @@ import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
 import { useCart } from "./cart";
-import { shop } from "@/shop.config";
 
 type Cat = { name: string; slug: string };
+type Age = { slug: string; label: string; range: string | null };
+type Occ = { slug: string; label: string };
 
-export function HeaderClient({ categories }: { categories: Cat[] }) {
+export function HeaderClient({ categories, ages, occasions }: { categories: Cat[]; ages: Age[]; occasions: Occ[] }) {
   const { count } = useCart();
   const pathname = usePathname();
   const router = useRouter();
@@ -47,7 +48,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
         <Link href="/" aria-label="Mivi, početna" className="shrink-0"><Logo className="h-9 w-auto lg:h-10" /></Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Glavni meni">
-          {shop.ageGroups.map((a) => (
+          {ages.map((a) => (
             <div key={a.slug} className="group relative">
               <Link href={`/uzrast/${a.slug}`} className={navLink}>{a.label} <ChevronDown size={14} className="opacity-60" /></Link>
               <div className="invisible absolute left-1/2 top-full z-50 w-[440px] -translate-x-1/2 rounded-b-[12px] border border-line bg-card p-6 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
@@ -65,7 +66,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
             <span className={navLink + " cursor-default"} tabIndex={0}>Prilike <ChevronDown size={14} className="opacity-60" /></span>
             <div className="invisible absolute left-1/2 top-full z-50 w-[240px] -translate-x-1/2 rounded-b-[12px] border border-line bg-card p-5 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
               <div className="grid gap-1.5">
-                {shop.occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="text-[14px] hover:text-accent">{o.label}</Link>)}
+                {occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="text-[14px] hover:text-accent">{o.label}</Link>)}
               </div>
             </div>
           </div>
@@ -103,7 +104,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
             </div>
             <nav className="mt-6 space-y-6" aria-label="Meni">
               <div className="space-y-2.5">
-                {shop.ageGroups.map((a) => (
+                {ages.map((a) => (
                   <Link key={a.slug} href={`/uzrast/${a.slug}`} className="flex items-baseline justify-between border-b border-line pb-2.5">
                     <span className="font-serif text-[20px] font-semibold text-navy">{a.label}</span>
                     <span className="text-[12.5px] text-muted">{a.range}</span>
@@ -113,7 +114,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
               <div>
                 <p className="eyebrow">Prilike</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {shop.occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="chip">{o.label}</Link>)}
+                  {occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="chip">{o.label}</Link>)}
                 </div>
               </div>
               <div>

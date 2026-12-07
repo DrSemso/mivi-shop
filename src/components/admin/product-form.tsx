@@ -43,7 +43,7 @@ export function ProductForm({ product: p, categories, copyFrom }: Props) {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="pf-cat" className="label">Vrsta</label>
+              <label htmlFor="pf-cat" className="label">Kategorija</label>
               <select id="pf-cat" name="category_id" defaultValue={p?.category_id ?? ""} className="input">
                 <option value="">— izaberite —</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

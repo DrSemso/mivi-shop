@@ -46,12 +46,36 @@ export async function adminProduct(id: string): Promise<Product | null> {
   return data ? normalize(data as Product) : null;
 }
 
-export async function adminCategories(): Promise<Category[]> {
+export async function adminCategories(): Promise<(Category & { count: number })[]> {
   await requireAdmin();
-  if (isDemo) return demoCategories;
-  const { data, error } = await createSupabaseAdmin().from("categories").select("*").order("sort").order("name");
+  if (isDemo) return demoCategories.map((c) => ({ ...c, count: demoProducts.filter((p) => p.category_id === c.id).length }));
+  const db = createSupabaseAdmin();
+  const [{ data, error }, { data: rows }] = await Promise.all([
+    db.from("categories").select("*").order("sort").order("name"),
+    db.from("products").select("category_id").range(0, 4999),
+  ]);
   if (error) throw error;
-  return data as Category[];
+  const counts = new Map<string, number>();
+  for (const r of rows ?? []) if (r.category_id) counts.set(r.category_id, (counts.get(r.category_id) ?? 0) + 1);
+  return (data as Category[]).map((c) => ({ ...c, count: counts.get(c.id) ?? 0 }));
+}
+
+/** Vrsta i njeni artikli po redosledu iz prodavnice (position). */
+export async function adminCategoryWithProducts(id: string): Promise<{ category: Category; products: Product[] } | null> {
+  await requireAdmin();
+  if (isDemo) {
+    const category = demoCategories.find((c) => c.id === id);
+    if (!category) return null;
+    const products = demoProducts.filter((p) => p.category_id === id).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    return { category, products };
+  }
+  const db = createSupabaseAdmin();
+  const { data: category } = await db.from("categories").select("*").eq("id", id).maybeSingle();
+  if (!category) return null;
+  const { data, error } = await db.from("products").select("*").eq("category_id", id)
+    .order("position").order("created_at", { ascending: false }).limit(1000);
+  if (error) throw error;
+  return { category: category as Category, products: (data as Product[]).map(normalize) };
 }
 
 /** Poslednji uneti proizvodi koji imaju tabelu mera, da se tabela može kopirati u novi model. */

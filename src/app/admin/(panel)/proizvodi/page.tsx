@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: P) {
       <div className="overflow-x-auto rounded-[12px] border border-line bg-paper">
         <table className="w-full min-w-[720px] text-left text-[14px]">
           <thead className="bg-surface text-[13px] text-muted">
-            <tr><th className="p-3">Proizvod</th><th className="p-3">Vrsta</th><th className="p-3">Cena</th><th className="p-3">Veličine (stanje)</th><th className="p-3">Status</th></tr>
+            <tr><th className="p-3">Proizvod</th><th className="p-3">Kategorija</th><th className="p-3">Cena</th><th className="p-3">Veličine (stanje)</th><th className="p-3">Status</th></tr>
           </thead>
           <tbody>
             {list.map((p) => (

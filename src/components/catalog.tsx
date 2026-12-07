@@ -25,7 +25,7 @@ export async function Catalog({ path, sp, fixed = {}, title, intro }: {
   const vrsta = one(sp.vrsta);
   const categoryId = fixed.categoryId ?? categories.find((c) => c.slug === vrsta)?.id;
   const size = one(sp.velicina);
-  const sort = (one(sp.sort) || "novo") as ProductSort;
+  const sort = (one(sp.sort) || "preporuceno") as ProductSort;
   const page = Math.max(1, Number(one(sp.strana)) || 1);
 
   const { items, total } = await getProducts({

@@ -9,7 +9,7 @@ import type { Category, Product } from "./types";
 
 const SELECT = "*, category:categories(name,slug)";
 
-export type ProductSort = "novo" | "popularno" | "cena-rastuce" | "cena-opadajuce";
+export type ProductSort = "preporuceno" | "novo" | "popularno" | "cena-rastuce" | "cena-opadajuce";
 
 export type ProductQuery = {
   categoryId?: string;
@@ -56,7 +56,7 @@ export function fold(s: string) {
 const hasSize = (p: Product, size: string) => p.sizes.some((s) => s.label === size && s.stock > 0);
 
 export async function getProducts(query: ProductQuery = {}): Promise<{ items: Product[]; total: number }> {
-  const { sort = "novo", limit = 24, page = 1 } = query;
+  const { sort = "preporuceno", limit = 24, page = 1 } = query;
 
   let items: Product[];
   let total: number | null = null;
@@ -73,6 +73,7 @@ export async function getProducts(query: ProductQuery = {}): Promise<{ items: Pr
     if (query.excludeId) req = req.neq("id", query.excludeId);
     if (query.q) req = req.ilike("search_text", `%${fold(query.q).replace(/[%_,()]/g, " ")}%`);
     const order: Record<ProductSort, [string, boolean]> = {
+      preporuceno: ["position", true],
       novo: ["created_at", false],
       popularno: ["is_featured", false],
       "cena-rastuce": ["price", true],
@@ -104,6 +105,7 @@ export async function getProducts(query: ProductQuery = {}): Promise<{ items: Pr
       sort === "cena-rastuce" ? a.price - b.price
       : sort === "cena-opadajuce" ? b.price - a.price
       : sort === "popularno" ? Number(b.is_featured) - Number(a.is_featured)
+      : sort === "preporuceno" ? (a.position ?? 0) - (b.position ?? 0) || b.created_at.localeCompare(a.created_at)
       : b.created_at.localeCompare(a.created_at),
     );
   }

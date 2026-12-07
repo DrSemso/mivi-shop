@@ -13,21 +13,21 @@ export default async function Home() {
   const [featured, fresh] = await Promise.all([getProducts({ featured: true, limit: 8 }), getProducts({ isNew: true, limit: 4 })]);
   return (
     <>
-      <section className="bg-surface">
-        <div className="container-x grid grid-cols-1 items-center gap-8 pb-12 sm:gap-10 sm:pt-14 md:grid-cols-[1.1fr_1fr] md:py-20">
-          <div>
-            <p className="eyebrow">{shop.hero.eyebrow}</p>
-            <h1 className="h-display mt-3 text-[40px] leading-[1.05] sm:text-[56px]">{shop.hero.title}</h1>
-            <p className="mt-5 max-w-[500px] text-[16.5px] text-muted">{shop.hero.text}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+      <section className="relative isolate overflow-hidden bg-navy">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={shop.hero.image} alt={shop.hero.imageAlt} className="absolute inset-0 -z-10 h-full w-full object-cover object-[80%_15%] md:object-[70%_15%]" fetchPriority="high" />
+        {/* Zatamnjenje iza teksta: na telefonu odozdo, na većem ekranu s leva. */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#15202e]/90 via-[#15202e]/45 to-transparent md:bg-gradient-to-r md:from-[#15202e]/80 md:via-[#15202e]/35 md:to-transparent" />
+        <div className="container-x flex min-h-[580px] items-end pb-10 pt-48 sm:min-h-[620px] md:min-h-[600px] md:items-center md:py-24 lg:min-h-[660px]">
+          <div className="max-w-[560px] text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
+            <p className="text-[12.5px] font-semibold uppercase tracking-[0.16em] text-sand">{shop.hero.eyebrow}</p>
+            <h1 className="mt-3 font-serif text-[40px] font-semibold leading-[1.05] tracking-[-0.01em] text-white sm:text-[56px]">{shop.hero.title}</h1>
+            <p className="mt-5 max-w-[500px] text-[16.5px] text-white/90">{shop.hero.text}</p>
+            <div className="mt-8 flex flex-wrap gap-3 [text-shadow:none]">
               <Link href={shop.hero.primary.href} className="btn btn-accent px-6 py-3.5">{shop.hero.primary.label}</Link>
-              <Link href={shop.hero.secondary.href} className="btn btn-outline px-6 py-3.5">{shop.hero.secondary.label}</Link>
+              <Link href={shop.hero.secondary.href} className="btn border border-white/80 px-6 py-3.5 text-white hover:bg-white hover:text-navy">{shop.hero.secondary.label}</Link>
             </div>
-            <p className="mt-5 text-[13px] text-muted">Dostava širom Srbije · Plaćanje pouzećem</p>
-          </div>
-          <div className="relative -mx-4 aspect-[5/4] overflow-hidden bg-sand/50 sm:mx-0 sm:rounded-[18px] md:order-none order-first">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={shop.hero.image} alt={shop.hero.imageAlt} className="absolute inset-0 h-full w-full object-cover object-[70%_50%]" fetchPriority="high" />
+            <p className="mt-5 text-[13px] text-white/80">Dostava širom Srbije · Plaćanje pouzećem</p>
           </div>
         </div>
       </section>

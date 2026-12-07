@@ -98,7 +98,15 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
       active: f.get("active") === "on",
     };
     const db = createSupabaseAdmin();
-    const { error } = id ? await db.from("products").update(row).eq("id", id) : await db.from("products").insert(row);
+    let position: number | undefined;
+    if (!id) {
+      // Nov proizvod ide na početak svoje vrste; redosled se posle menja u "Raspored artikala".
+      let q = db.from("products").select("position").order("position").limit(1);
+      q = row.category_id ? q.eq("category_id", row.category_id) : q.is("category_id", null);
+      const { data: first } = await q.maybeSingle();
+      position = (first?.position ?? 1) - 1;
+    }
+    const { error } = id ? await db.from("products").update(row).eq("id", id) : await db.from("products").insert({ ...row, position });
     if (error) return { ok: false, message: "Nije sačuvano: " + error.message };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Greška pri čuvanju." };
@@ -127,19 +135,53 @@ export async function saveCategory(_: FormState, f: FormData): Promise<FormState
   const id = opt(f, "id") ?? undefined;
   const name = str(f, "name");
   if (!name) return { ok: false, message: "Upišite naziv." };
-  const row = { name, slug: await uniqueSlug("categories", slugify(name), id), description: opt(f, "description"), sort: Math.round(Number(str(f, "sort")) || 0) };
   const db = createSupabaseAdmin();
+  const row: { name: string; slug: string; description: string | null; sort?: number } = {
+    name, slug: await uniqueSlug("categories", slugify(name), id), description: opt(f, "description"),
+  };
+  if (!id) {
+    // Nova vrsta ide na kraj menija.
+    const { data: last } = await db.from("categories").select("sort").order("sort", { ascending: false }).limit(1).maybeSingle();
+    row.sort = (last?.sort ?? 0) + 1;
+  }
   const { error } = id ? await db.from("categories").update(row).eq("id", id) : await db.from("categories").insert(row);
   if (error) return { ok: false, message: "Nije sačuvano: " + error.message };
   revalidatePath("/", "layout");
-  return { ok: true, message: id ? "Izmene su sačuvane." : `Dodato: ${name}` };
+  return { ok: true, message: id ? "Sačuvano." : `Dodato: ${name}` };
 }
 
 export async function deleteCategory(f: FormData) {
   const admin = await requireAdmin();
   if (admin.demo) return;
+  // Artikli iz obrisane vrste ostaju u prodavnici, samo bez vrste.
   await createSupabaseAdmin().from("categories").delete().eq("id", str(f, "id"));
   revalidatePath("/", "layout");
+}
+
+/** Redosled vrsta u meniju: prima id-jeve redom kako treba da stoje. */
+export async function saveCategoryOrder(ids: string[]): Promise<FormState> {
+  const admin = await requireAdmin();
+  if (admin.demo) return { ok: false, message: DEMO_MSG };
+  const db = createSupabaseAdmin();
+  for (const [i, id] of ids.entries()) {
+    const { error } = await db.from("categories").update({ sort: i + 1 }).eq("id", id);
+    if (error) return { ok: false, message: "Redosled nije sačuvan: " + error.message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Redosled je sačuvan." };
+}
+
+/** Raspored artikala unutar vrste: prima id-jeve artikala redom. */
+export async function saveProductOrder(categoryId: string, ids: string[]): Promise<FormState> {
+  const admin = await requireAdmin();
+  if (admin.demo) return { ok: false, message: DEMO_MSG };
+  const db = createSupabaseAdmin();
+  for (const [i, id] of ids.entries()) {
+    const { error } = await db.from("products").update({ position: i + 1 }).eq("id", id).eq("category_id", categoryId);
+    if (error) return { ok: false, message: "Raspored nije sačuvan: " + error.message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Raspored je sačuvan i već se vidi u prodavnici." };
 }
 
 // ---------- Porudžbine ----------

@@ -34,7 +34,7 @@ function p(x: Partial<Product> & Pick<Product, "title" | "price">): Product {
     id: `p${n}`, slug, description: null, compare_at_price: null, images: [], category_id: null, age_groups: [], occasions: [],
     color: null, material: null, care: "Pranje na 30 °C, peglanje na niskoj temperaturi.", fit_note: null, sizes: kidsSizes([3, 5, 4, 2, 0]),
     size_chart: kidsChart, is_featured: false, is_new: false, active: true,
-    created_at: new Date(Date.UTC(2026, 11, 1) - n * 86400e3).toISOString(), ...x,
+    position: n, created_at: new Date(Date.UTC(2026, 11, 1) - n * 86400e3).toISOString(), ...x,
   };
 }
 

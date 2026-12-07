@@ -19,6 +19,7 @@ export function SortSelect({ value }: { value: string }) {
         }}
         className="rounded-[8px] border border-line bg-card px-3 py-2 text-[14px]"
       >
+        <option value="preporuceno">Preporučeno</option>
         <option value="novo">Najnovije</option>
         <option value="popularno">Popularno</option>
         <option value="cena-rastuce">Cena: od niže</option>

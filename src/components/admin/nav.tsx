@@ -9,7 +9,7 @@ const items = [
   { href: "/admin", label: "Pregled", icon: LayoutDashboard },
   { href: "/admin/narudzbe", label: "Porudžbine", icon: ShoppingBag },
   { href: "/admin/proizvodi", label: "Proizvodi", icon: Package },
-  { href: "/admin/kategorije", label: "Vrste proizvoda", icon: Tags },
+  { href: "/admin/kategorije", label: "Kategorije", icon: Tags },
 ];
 
 export function AdminNav({ email }: { email: string }) {

@@ -21,7 +21,7 @@ export async function sendMail({ to, subject, html, replyTo }: Mail) {
       to: to.split(",").map((a) => a.trim()).filter(Boolean),
       subject,
       html,
-      reply_to: replyTo ?? shop.contact.email,
+      reply_to: replyTo ?? (shop.contact.email || process.env.OWNER_EMAIL?.split(",")[0]?.trim() || undefined),
     }),
   });
   if (!res.ok) console.error("email failed", res.status, await res.text().catch(() => ""));
@@ -38,7 +38,7 @@ function layout(title: string, body: string) {
 <h1 style="font-family:Georgia,serif;font-size:24px;margin:0 0 16px;color:#1f3a5f">${esc(title)}</h1>
 ${body}
 </td></tr>
-<tr><td style="padding:18px 28px;border-top:1px solid #ddd2c0;color:#6b6f72;font-size:12px">${esc(shop.name)} · ${esc(shop.contact.email)}${shop.contact.phone ? ` · ${esc(shop.contact.phone)}` : ""}</td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #ddd2c0;color:#6b6f72;font-size:12px">${esc(shop.name)}${shop.contact.email ? ` · ${esc(shop.contact.email)}` : ""}${shop.contact.phone ? ` · ${esc(shop.contact.phone)}` : ""}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -80,7 +80,7 @@ export async function sendStatusEmail(order: Order) {
   const text: Partial<Record<Order["status"], string>> = {
     potvrdjena: "Vaša porudžbina je potvrđena i pripremamo je za slanje.",
     poslata: `Vaša porudžbina je predata kurirskoj službi.${order.tracking_number ? ` Broj pošiljke: <b>${esc(order.tracking_number)}</b>.` : ""} Iznos od ${money(order.total)} plaćate kuriru.`,
-    otkazana: `Vaša porudžbina je otkazana. Ako je ovo greška, javite nam se na ${esc(shop.contact.email)}.`,
+    otkazana: `Vaša porudžbina je otkazana. Ako je ovo greška, javite nam se na ${esc(shop.contact.phone || shop.contact.email)}.`,
   };
   const body = text[order.status];
   if (!body) return;

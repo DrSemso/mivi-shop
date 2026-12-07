@@ -9,7 +9,7 @@ export default function Page() {
   const blocks = [
     ["Plaćanje", "Plaćanje je isključivo pouzećem: iznos plaćate kuriru u gotovini kad paket stigne. Ne treba vam kartica ni nalog."],
     ["Dostava", `Šaljemo širom Srbije. Dostava traje ${s.deliveryTime} od potvrde porudžbine. Cena dostave je ${money(s.price)}, a za porudžbine preko ${money(s.freeFrom)} dostava je besplatna.`],
-    ["Zamena veličine", `Ako veličina ne odgovara, menjamo je u roku od ${s.exchangeDays} dana od prijema. Proizvod treba da bude nenošen, sa etiketom. Pišite nam na ${shop.contact.email} i dogovorićemo zamenu.`],
+    ["Zamena veličine", `Ako veličina ne odgovara, menjamo je u roku od ${s.exchangeDays} dana od prijema. Proizvod treba da bude nenošen, sa etiketom. Pozovite nas ili pišite na ${shop.contact.phone} i dogovorićemo zamenu.`],
     ["Povraćaj", `Proizvod možete vratiti u roku od ${s.exchangeDays} dana od prijema, u skladu sa Zakonom o zaštiti potrošača. Troškove povraćaja snosi kupac.`],
   ];
   return (

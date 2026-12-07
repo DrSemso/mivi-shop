@@ -8,10 +8,10 @@ export const shop = {
     "Mivi je online prodavnica odeće za dečake od rođenja do 14 godina: majice, duksevi, pantalone, jakne, svečana odeća i pidžame. Plaćanje pouzećem, besplatna dostava preko 5.990 din.",
   locale: "sr-RS",
   contact: {
-    // TODO: pravi kontakt klijenta
-    email: "kontakt@mivi.rs" as string,
-    phone: "" as string,
-    whatsapp: "" as string, // samo cifre, npr. 381641234567
+    // Kontakt email klijenta stiže naknadno; dok je prazan, sajt prikazuje samo telefon.
+    email: "" as string,
+    phone: "+381 66 418486" as string,
+    whatsapp: "38166418486" as string, // samo cifre, za wa.me link
     instagram: "" as string,
   },
   shipping: {
@@ -58,7 +58,7 @@ export const shop = {
     { q: "Kako se plaća?", a: "Isključivo pouzećem: iznos plaćate kuriru kad vam paket stigne." },
     { q: "Koliko košta dostava?", a: "Dostava je besplatna za porudžbine preko 5.990 din. Ispod tog iznosa dostava košta 450 din." },
     { q: "Koliko traje dostava?", a: "Obično 2 do 4 radna dana od potvrde porudžbine." },
-    { q: "Mogu li da zamenim veličinu?", a: "Da, u roku od 14 dana, ako proizvod nije nošen i ima etiketu. Javite nam se e-mailom i dogovorićemo zamenu." },
+    { q: "Mogu li da zamenim veličinu?", a: "Da, u roku od 14 dana, ako proizvod nije nošen i ima etiketu. Javite nam se telefonom ili porukom i dogovorićemo zamenu." },
     { q: "Da li mi treba nalog za kupovinu?", a: "Ne. Možete naručiti bez naloga. Uz nalog (prijava kodom sa e-maila) vidite sve svoje porudžbine i ne upisujete adresu svaki put." },
   ],
 } as const;

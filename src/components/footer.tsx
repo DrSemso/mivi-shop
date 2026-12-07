@@ -31,7 +31,7 @@ export function Footer() {
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] opacity-70">Kontakt</p>
           <ul className="mt-4 space-y-2 text-[14px]">
-            <li><a href={`mailto:${shop.contact.email}`} className="hover:underline">{shop.contact.email}</a></li>
+            {shop.contact.email && <li><a href={`mailto:${shop.contact.email}`} className="hover:underline">{shop.contact.email}</a></li>}
             {shop.contact.phone && <li><a href={`tel:${shop.contact.phone.replace(/\s/g, "")}`} className="hover:underline">{shop.contact.phone}</a></li>}
             {shop.contact.whatsapp && <li><a href={`https://wa.me/${shop.contact.whatsapp}`} className="hover:underline">WhatsApp</a></li>}
             {shop.contact.instagram && <li><a href={shop.contact.instagram} className="hover:underline">Instagram</a></li>}

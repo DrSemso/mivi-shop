@@ -22,7 +22,7 @@ export function siteJsonLd() {
       url: SITE_URL,
       logo: `${SITE_URL}/brand/mivi-logo.png`,
       description: shop.description,
-      email: shop.contact.email,
+      ...(shop.contact.email ? { email: shop.contact.email } : {}),
       ...(shop.contact.phone ? { telephone: shop.contact.phone } : {}),
       address: { "@type": "PostalAddress", addressCountry: "RS" },
       paymentAccepted: "Cash on delivery",

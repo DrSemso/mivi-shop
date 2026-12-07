@@ -46,6 +46,8 @@ export const shop = {
     text: "Udobna, kvalitetna odeća za dečake od rođenja do 14 godina. Platite pouzećem kad paket stigne.",
     primary: { label: "Pogledajte kolekciju", href: "/proizvodi" },
     secondary: { label: "Svečana odeća", href: "/prilika/svecano" },
+    image: "/hero/hero-jesen.webp",
+    imageAlt: "Dečak u pletenom džemperu šeta livadom sa drvenim brodićem",
   },
   advantages: [
     { title: "Plaćanje pouzećem", text: "Plaćate kuriru kad paket stigne na vašu adresu." },

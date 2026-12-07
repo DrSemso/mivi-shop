@@ -14,7 +14,7 @@ export default async function Home() {
   return (
     <>
       <section className="bg-surface">
-        <div className="container-x grid items-center gap-10 py-14 md:grid-cols-[1.1fr_1fr] md:py-20">
+        <div className="container-x grid items-center gap-8 pb-12 sm:gap-10 sm:pt-14 md:grid-cols-[1.1fr_1fr] md:py-20">
           <div>
             <p className="eyebrow">{shop.hero.eyebrow}</p>
             <h1 className="h-display mt-3 text-[40px] leading-[1.05] sm:text-[56px]">{shop.hero.title}</h1>
@@ -25,19 +25,9 @@ export default async function Home() {
             </div>
             <p className="mt-5 text-[13px] text-muted">Dostava širom Srbije · Plaćanje pouzećem</p>
           </div>
-          <div className="relative hidden aspect-[5/4] overflow-hidden rounded-[18px] bg-sand/50 md:block">
-            {/* Mesto za fotografiju sezone (dete u pokretu, prirodno svetlo). */}
-            <div className="absolute inset-0 grid place-items-center p-10 text-center">
-              <div>
-                <svg viewBox="0 0 200 200" className="mx-auto w-44" aria-hidden>
-                  <path d="M100 30 L100 140 L45 140 Z" fill="var(--accent)" />
-                  <path d="M110 55 L110 140 L150 140 Z" fill="var(--card)" />
-                  <path d="M35 150 L165 150 L148 175 L52 175 Z" fill="var(--navy)" />
-                  <path d="M25 188 q12 -8 24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="var(--olive)" strokeWidth="4" strokeLinecap="round" />
-                </svg>
-                <p className="mt-6 font-serif text-[22px] text-navy">Ovde ide fotografija kolekcije</p>
-              </div>
-            </div>
+          <div className="relative -mx-4 aspect-[5/4] overflow-hidden bg-sand/50 sm:mx-0 sm:rounded-[18px] md:order-none order-first">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={shop.hero.image} alt={shop.hero.imageAlt} className="absolute inset-0 h-full w-full object-cover object-[70%_50%]" fetchPriority="high" />
           </div>
         </div>
       </section>

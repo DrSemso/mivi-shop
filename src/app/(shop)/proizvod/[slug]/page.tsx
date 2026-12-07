@@ -80,7 +80,7 @@ export default async function Page({ params }: P) {
         {p.category && <> / <Link href={`/kategorija/${p.category.slug}`} className="hover:text-ink">{p.category.name}</Link></>}
       </nav>
 
-      <div className="mt-5 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+      <div className="mt-5 grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
         <Gallery images={p.images} title={p.title} />
 
         <div className="lg:sticky lg:top-24 lg:self-start">

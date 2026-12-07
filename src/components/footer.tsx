@@ -6,7 +6,7 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="mt-24 bg-dark text-on-dark">
-      <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-x grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <div className="[&_.logo-ink]:fill-[var(--on-dark)]"><Logo withTagline className="h-20 w-auto" /></div>
           <p className="max-w-[260px] text-[14px] opacity-80">Udobna i kvalitetna odeća za dečake od rođenja do 14 godina.</p>

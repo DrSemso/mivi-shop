@@ -41,7 +41,7 @@ export function ProductForm({ product: p, categories, copyFrom }: Props) {
             <label htmlFor="pf-title" className="label">Naziv *</label>
             <input id="pf-title" name="title" required defaultValue={p?.title} className="input" placeholder="npr. Oxford košulja Luka" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pf-cat" className="label">Vrsta</label>
               <select id="pf-cat" name="category_id" defaultValue={p?.category_id ?? ""} className="input">
@@ -58,7 +58,7 @@ export function ProductForm({ product: p, categories, copyFrom }: Props) {
             <label htmlFor="pf-desc" className="label">Opis</label>
             <textarea id="pf-desc" name="description" rows={5} defaultValue={p?.description ?? ""} className="input" placeholder="Kakav je komad, za koje prilike, šta je posebno. Prazan red pravi novi pasus." />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pf-mat" className="label">Materijal</label>
               <input id="pf-mat" name="material" defaultValue={p?.material ?? ""} className="input" placeholder="npr. 100% pamuk" />

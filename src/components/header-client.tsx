@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
@@ -19,6 +20,14 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState("");
   useEffect(() => { setOpen(false); setSearchOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [open]);
 
   function search(e: React.FormEvent) {
     e.preventDefault();
@@ -84,8 +93,8 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
         </form>
       )}
 
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+      {open && createPortal(
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Meni">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 w-[86%] max-w-[360px] overflow-y-auto bg-paper p-6">
             <div className="flex items-center justify-between">
@@ -123,7 +132,8 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
               <div className="flex items-center gap-2 text-[14px] text-muted"><ThemeSwitch /> Svetla / tamna tema</div>
             </nav>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );

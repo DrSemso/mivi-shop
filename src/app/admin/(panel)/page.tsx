@@ -21,7 +21,7 @@ export default async function Page() {
         <h1 className="h-display text-[32px]">Pregled</h1>
         <Link href="/admin/proizvodi/novi" className="btn btn-accent">+ Novi proizvod</Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map(([k, v, href]) => (
           <Link key={k} href={href} className="rounded-[12px] border border-line bg-paper p-5 hover:border-ink">
             <p className="text-[13px] text-muted">{k}</p>
@@ -29,7 +29,7 @@ export default async function Page() {
           </Link>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="rounded-[12px] border border-line bg-paper p-5">
           <h2 className="font-serif text-[20px] font-semibold text-navy">Poslednje porudžbine</h2>
           <ul className="mt-3 divide-y divide-line text-[14px]">

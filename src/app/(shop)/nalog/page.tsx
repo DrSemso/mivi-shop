@@ -15,7 +15,7 @@ export default async function AccountPage() {
   const session = await getSession();
   if (!session) {
     return (
-      <div className="container-x grid gap-12 py-14 md:grid-cols-2">
+      <div className="container-x grid grid-cols-1 gap-12 py-14 md:grid-cols-2">
         <div>
           <p className="eyebrow">Moj nalog</p>
           <h1 className="h-display mt-3 text-[40px] leading-[1.08]">Vaše porudžbine na jednom mestu.</h1>
@@ -51,7 +51,7 @@ export default async function AccountPage() {
           <form action="/odjava" method="post"><button className="btn btn-outline">Odjava</button></form>
         </div>
       </div>
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_360px]">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_360px]">
         <section className="min-w-0">
           <h2 className="font-serif text-[24px] font-semibold text-navy">Porudžbine</h2>
           {orders.length === 0 ? (

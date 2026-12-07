@@ -12,7 +12,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Link href="/admin/narudzbe" className="text-[13.5px] link">← Porudžbine</Link>
       <h1 className="h-display text-[32px]">Porudžbina #{o.number}</h1>
       <p className="text-muted">{date(o.created_at)}</p>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <section className="rounded-[12px] border border-line bg-paper p-5">
             <h2 className="font-serif text-[20px] font-semibold text-navy">Stavke</h2>

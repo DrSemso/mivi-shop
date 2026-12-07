@@ -14,7 +14,7 @@ export default async function Home() {
   return (
     <>
       <section className="bg-surface">
-        <div className="container-x grid items-center gap-8 pb-12 sm:gap-10 sm:pt-14 md:grid-cols-[1.1fr_1fr] md:py-20">
+        <div className="container-x grid grid-cols-1 items-center gap-8 pb-12 sm:gap-10 sm:pt-14 md:grid-cols-[1.1fr_1fr] md:py-20">
           <div>
             <p className="eyebrow">{shop.hero.eyebrow}</p>
             <h1 className="h-display mt-3 text-[40px] leading-[1.05] sm:text-[56px]">{shop.hero.title}</h1>
@@ -36,7 +36,7 @@ export default async function Home() {
         <div className="flex items-end justify-between gap-4">
           <h2 className="h-display text-[30px] sm:text-[36px]">Kupujte po uzrastu</h2>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {shop.ageGroups.map((a, i) => (
             <Link key={a.slug} href={`/uzrast/${a.slug}`} className={`group flex min-h-[220px] flex-col justify-between rounded-[14px] p-7 ${ageColors[i]}`}>
               <div>
@@ -70,7 +70,7 @@ export default async function Home() {
       )}
 
       <section className="bg-surface">
-        <div className="container-x grid gap-8 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="container-x grid grid-cols-1 gap-8 py-14 sm:grid-cols-2 lg:grid-cols-4">
           {shop.advantages.map((a, i) => {
             const Icon = icons[i % icons.length];
             return (

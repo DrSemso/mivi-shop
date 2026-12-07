@@ -58,16 +58,16 @@ export function CheckoutForm({ prefill, signedIn }: { prefill: Prefill; signedIn
   );
 
   return (
-    <form onSubmit={submit} className="grid gap-10 lg:grid-cols-[1fr_380px]">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">
       <div className="space-y-5">
         <h2 className="font-serif text-[22px] font-semibold text-navy">Podaci za dostavu</h2>
         {field("full_name", "Ime i prezime", { required: true, autoComplete: "name" })}
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {field("email", "E-mail", { type: "email", required: true, autoComplete: "email" })}
           {field("phone", "Telefon (za kurira)", { type: "tel", required: true, autoComplete: "tel", placeholder: "06x xxx xxxx" })}
         </div>
         {field("address", "Ulica i broj", { required: true, autoComplete: "street-address" })}
-        <div className="grid gap-5 sm:grid-cols-[1fr_160px]">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[1fr_160px]">
           {field("city", "Mesto", { required: true, autoComplete: "address-level2" })}
           {field("postal_code", "Poštanski broj", { required: true, inputMode: "numeric", autoComplete: "postal-code", maxLength: 5 })}
         </div>

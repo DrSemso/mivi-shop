@@ -19,7 +19,7 @@ export function CartView() {
   }
   const shipping = shippingFor(subtotal);
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
       <ul className="divide-y divide-line border-y border-line">
         {lines.map((l) => (
           <li key={l.key} className="flex gap-4 py-5">

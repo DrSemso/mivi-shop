@@ -1,0 +1,43 @@
+/* Mivi boje (pravac A "Topla klasika"). */
+:root {
+  --paper: #f6f1e9;      /* krem pozadina */
+  --ink: #1c2633;        /* tekst */
+  --muted: #6b6f72;
+  --surface: #efe7da;    /* paneli */
+  --surface-2: #e6dac6;  /* slike bez fotografije, hover */
+  --line: #ddd2c0;
+  --navy: #1f3a5f;       /* glavna boja */
+  --accent: #c8643b;     /* terakota: dugmad, popusti */
+  --accent-ink: #ffffff;
+  --sand: #d9c7a7;
+  --olive: #6b7b4b;
+  --dark: #1f3a5f;       /* traka na vrhu, footer */
+  --on-dark: #f6f1e9;
+  --success: #4f6b3a;
+  --danger: #a8432a;
+  --card: #fffdf9;
+  --btn: #1f3a5f;
+  --on-btn: #f6f1e9;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --paper: #121a24;
+  --ink: #efe8dc;
+  --muted: #a3a8ad;
+  --surface: #182231;
+  --surface-2: #22303f;
+  --line: #2d3b4c;
+  --navy: #9fb7d6;
+  --accent: #dd7a50;
+  --accent-ink: #121a24;
+  --sand: #d9c7a7;
+  --olive: #a2b37c;
+  --dark: #0c131b;
+  --on-dark: #efe8dc;
+  --success: #9cc27a;
+  --danger: #ec8d72;
+  --card: #172130;
+  --btn: #efe8dc;
+  --on-btn: #121a24;
+  color-scheme: dark;
+}

@@ -26,3 +26,8 @@ Naziv, kontakt, dostava, uzrasti, prilike, tekstovi i pitanja su u **`src/shop.c
 npm install
 npm run dev
 ```
+
+## Produkcija
+- Supabase projekat: `kywmzlqiigponyovjsra` (eu-north-1)
+- Vercel projekat: `mivi-shop` (tim fatih-1fa6), funkcije u `arn1`
+- `SUPABASE_SERVICE_ROLE_KEY` se unosi ručno u Vercel (Settings → Environment Variables), nikad u kod.

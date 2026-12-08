@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAllSizes, getCategories, getGroups, getProducts, type ProductQuery, type ProductSort } from "@/lib/data";
+import { getCategories, getGroups, getProducts, type ProductQuery, type ProductSort } from "@/lib/data";
 import { ProductCard } from "./product-card";
 import { SortSelect } from "./sort-select";
 
@@ -8,7 +8,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 const PER_PAGE = 24;
 
 /**
- * Lista proizvoda sa filterima (uzrast, prilika, vrsta, veličina) i sortiranjem.
+ * Lista proizvoda sa filterom po uzrastu i sortiranjem (prilika/vrsta/veličina rade samo preko linka).
  * `fixed` zaključava filter koji je deo same stranice (npr. /uzrast/mali), pa se on ne prikazuje kao izbor.
  */
 export async function Catalog({ path, sp, fixed = {}, title, intro }: {
@@ -18,7 +18,7 @@ export async function Catalog({ path, sp, fixed = {}, title, intro }: {
   title: string;
   intro?: string | null;
 }) {
-  const [categories, sizes, { ages, occasions }] = await Promise.all([getCategories(), getAllSizes(), getGroups()]);
+  const [categories, { ages }] = await Promise.all([getCategories(), getGroups()]);
   const age = fixed.age ?? one(sp.uzrast);
   const occasion = fixed.occasion ?? one(sp.prilika);
   const vrsta = one(sp.vrsta);
@@ -59,32 +59,14 @@ export async function Catalog({ path, sp, fixed = {}, title, intro }: {
       <h1 className="h-display text-[34px] sm:text-[42px]">{title}</h1>
       {intro && <p className="mt-2 max-w-[640px] text-[15.5px] text-muted">{intro}</p>}
 
-      <div className="mt-8 space-y-3 border-y border-line py-5">
-        {!fixed.age && (
+      {!fixed.age && (
+        <div className="mt-8">
           <Row label="Uzrast">
             <Link href={href({ uzrast: null })} className={chip(!age)}>Svi</Link>
             {ages.map((a) => <Link key={a.slug} href={href({ uzrast: a.slug })} className={chip(age === a.slug)}>{a.label}</Link>)}
           </Row>
-        )}
-        {!fixed.occasion && (
-          <Row label="Prilika">
-            <Link href={href({ prilika: null })} className={chip(!occasion)}>Sve</Link>
-            {occasions.map((o) => <Link key={o.slug} href={href({ prilika: o.slug })} className={chip(occasion === o.slug)}>{o.label}</Link>)}
-          </Row>
-        )}
-        {!fixed.categoryId && (
-          <Row label="Vrsta">
-            <Link href={href({ vrsta: null })} className={chip(!vrsta)}>Sve</Link>
-            {categories.map((c) => <Link key={c.slug} href={href({ vrsta: c.slug })} className={chip(vrsta === c.slug)}>{c.name}</Link>)}
-          </Row>
-        )}
-        {sizes.length > 0 && (
-          <Row label="Veličina">
-            <Link href={href({ velicina: null })} className={chip(!size)}>Sve</Link>
-            {sizes.map((s) => <Link key={s} href={href({ velicina: s })} className={chip(size === s)}>{s}</Link>)}
-          </Row>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="mt-6 flex items-center justify-between gap-4">
         <p className="text-[14px] text-muted">

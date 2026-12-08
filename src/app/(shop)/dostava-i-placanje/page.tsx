@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { shop } from "@/shop.config";
 import { money } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Dostava i plaćanje", description: "Plaćanje pouzećem, dostava širom Srbije, besplatna dostava preko 5.990 din, zamena veličine u roku od 14 dana.", alternates: { canonical: "/dostava-i-placanje" } };
+export const metadata: Metadata = { title: "Dostava i plaćanje", description: "Plaćanje pouzećem, dostava širom Srbije, besplatna dostava preko 7.000 din, zamena veličine u roku od 14 dana.", alternates: { canonical: "/dostava-i-placanje" } };
 
 export default function Page() {
   const s = shop.shipping;

@@ -20,24 +20,3 @@
   --on-btn: #f6f1e9;
   color-scheme: light;
 }
-html[data-theme="dark"] {
-  --paper: #121a24;
-  --ink: #efe8dc;
-  --muted: #a3a8ad;
-  --surface: #182231;
-  --surface-2: #22303f;
-  --line: #2d3b4c;
-  --navy: #9fb7d6;
-  --accent: #dd7a50;
-  --accent-ink: #121a24;
-  --sand: #d9c7a7;
-  --olive: #a2b37c;
-  --dark: #0c131b;
-  --on-dark: #efe8dc;
-  --success: #9cc27a;
-  --danger: #ec8d72;
-  --card: #172130;
-  --btn: #efe8dc;
-  --on-btn: #121a24;
-  color-scheme: dark;
-}

@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./logo";
-import { ThemeSwitch } from "./theme-switch";
 import { useCart } from "./cart";
 
 type Cat = { name: string; slug: string };
@@ -67,7 +66,6 @@ export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Ag
 
         <div className="flex items-center gap-1">
           <button onClick={() => setSearchOpen((v) => !v)} aria-label="Pretraga" className="hidden p-2 lg:block"><Search size={20} /></button>
-          <ThemeSwitch className="hidden sm:grid" />
           <Link href="/nalog" aria-label="Moj nalog" className="hidden p-2 sm:block"><User size={20} /></Link>
           <Link href="/korpa" aria-label={`Korpa, ${count} kom.`} className="relative -mr-2 p-2">
             <ShoppingBag size={21} />
@@ -119,7 +117,6 @@ export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Ag
                 <Link href="/dostava-i-placanje">Dostava i plaćanje</Link>
                 <Link href="/vodic-za-velicine">Vodič za veličine</Link>
               </div>
-              <div className="flex items-center gap-2 text-[14px] text-muted"><ThemeSwitch /> Svetla / tamna tema</div>
             </nav>
           </div>
         </div>,

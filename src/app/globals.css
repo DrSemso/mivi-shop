@@ -48,9 +48,6 @@ h1, h2, h3 { text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-.theme-sun { display: none; }
-html[data-theme="dark"] .theme-sun { display: block; }
-html[data-theme="dark"] .theme-moon { display: none; }
 @layer base {
   .logo-dot { fill: var(--accent); }
   .logo-ink { fill: var(--navy); }

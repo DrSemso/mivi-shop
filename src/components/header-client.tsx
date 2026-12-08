@@ -4,14 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./logo";
 import { useCart } from "./cart";
 
-type Cat = { name: string; slug: string };
 type Age = { slug: string; label: string; range: string | null };
 
-export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Age[] }) {
+export function HeaderClient({ ages }: { ages: Age[] }) {
   const { count } = useCart();
   const pathname = usePathname();
   const router = useRouter();
@@ -47,20 +46,7 @@ export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Ag
 
         <nav className="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Glavni meni">
           <Link href="/novo" className={navLink}>Novo</Link>
-          {ages.map((a) => (
-            <div key={a.slug} className="group relative">
-              <Link href={`/uzrast/${a.slug}`} className={navLink}>{a.label} <ChevronDown size={14} className="opacity-60" /></Link>
-              <div className="invisible absolute left-1/2 top-full z-50 w-[440px] -translate-x-1/2 rounded-b-[12px] border border-line bg-card p-6 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                <p className="eyebrow">{a.range}</p>
-                <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5">
-                  <Link href={`/uzrast/${a.slug}`} className="text-[14px] font-semibold hover:text-accent">Sve za uzrast</Link>
-                  {categories.map((c) => (
-                    <Link key={c.slug} href={`/uzrast/${a.slug}?vrsta=${c.slug}`} className="text-[14px] hover:text-accent">{c.name}</Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
+          {ages.map((a) => <Link key={a.slug} href={`/uzrast/${a.slug}`} className={navLink}>{a.label}</Link>)}
           <Link href="/akcija" className={navLink + " text-accent"}>Akcija</Link>
         </nav>
 
@@ -105,12 +91,6 @@ export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Ag
                 <Link href="/akcija" className="flex items-baseline justify-between border-b border-line pb-2.5">
                   <span className="font-serif text-[20px] font-semibold text-accent">Akcija</span>
                 </Link>
-              </div>
-              <div>
-                <p className="eyebrow">Vrste</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {categories.map((c) => <Link key={c.slug} href={`/kategorija/${c.slug}`} className="chip">{c.name}</Link>)}
-                </div>
               </div>
               <div className="grid gap-2.5 text-[15px]">
                 <Link href="/nalog">Moj nalog</Link>

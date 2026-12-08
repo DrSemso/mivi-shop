@@ -47,7 +47,7 @@ export const shop = {
     title: "Za male avanture i velike dane.",
     text: "Udobna, kvalitetna odeća za dečake od 9 meseci do 6 godina. Platite pouzećem kad paket stigne.",
     primary: { label: "Pogledajte kolekciju", href: "/proizvodi" },
-    secondary: { label: "Svečana odeća", href: "/prilika/svecano" },
+    secondary: { label: "Novo u ponudi", href: "/novo" },
     image: "/hero/hero-jesen.webp",
     imageAlt: "Dečak u pletenom džemperu šeta livadom sa drvenim brodićem",
   },

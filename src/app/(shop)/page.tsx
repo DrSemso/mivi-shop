@@ -11,7 +11,7 @@ const ageCols: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-
 const icons = [Banknote, Truck, Repeat, Ruler];
 
 export default async function Home() {
-  const [featured, fresh, { ages, occasions }] = await Promise.all([getProducts({ featured: true, limit: 8 }), getProducts({ isNew: true, limit: 4 }), getGroups()]);
+  const [featured, fresh, { ages }] = await Promise.all([getProducts({ featured: true, limit: 8 }), getProducts({ isNew: true, limit: 4 }), getGroups()]);
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy">
@@ -51,15 +51,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="container-x">
-        <h2 className="h-display text-[26px]">Za svaku priliku</h2>
-        <div className="mt-5 flex flex-wrap gap-2.5">
-          {occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="chip px-5 py-2.5 text-[15px]">{o.label}</Link>)}
-        </div>
-      </section>
-
       {featured.items.length > 0 && (
-        <section className="container-x py-16">
+        <section className="container-x pb-16">
           <div className="flex items-end justify-between gap-4">
             <h2 className="h-display text-[30px] sm:text-[36px]">Najprodavanije</h2>
             <Link href="/proizvodi?sort=popularno" className="text-[14px] link">Sve</Link>

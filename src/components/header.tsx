@@ -3,7 +3,7 @@ import { HeaderClient } from "./header-client";
 import { shop } from "@/shop.config";
 
 export async function Header() {
-  const [categories, { ages, occasions }] = await Promise.all([getCategories(), getGroups()]);
+  const [categories, { ages }] = await Promise.all([getCategories(), getGroups()]);
   return (
     <>
       <div className="bg-dark text-on-dark">
@@ -16,7 +16,6 @@ export async function Header() {
       <HeaderClient
         categories={categories.map((c) => ({ name: c.name, slug: c.slug }))}
         ages={ages.map((a) => ({ slug: a.slug, label: a.label, range: a.range }))}
-        occasions={occasions.map((o) => ({ slug: o.slug, label: o.label }))}
       />
     </>
   );

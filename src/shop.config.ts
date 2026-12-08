@@ -5,7 +5,7 @@ export const shop = {
   name: "Mivi",
   tagline: "Odeća za dečake",
   description:
-    "Mivi je online prodavnica odeće za dečake od rođenja do 14 godina: majice, duksevi, pantalone, jakne, svečana odeća i pidžame. Plaćanje pouzećem, besplatna dostava preko 7.000 din.",
+    "Mivi je online prodavnica odeće za dečake od 9 meseci do 6 godina: majice, duksevi, pantalone, jakne, svečana odeća i pidžame. Plaćanje pouzećem, besplatna dostava preko 7.000 din.",
   locale: "sr-RS",
   contact: {
     // Kontakt email klijenta stiže naknadno; dok je prazan, sajt prikazuje samo telefon.
@@ -30,9 +30,9 @@ export const shop = {
   // Na živom sajtu se uređuju u adminu (Uzrasti i prilike), tabela menu_groups.
   // Uzrasti (glavni meni). slug ide u URL: /uzrast/mali
   ageGroups: [
-    { slug: "bebe", label: "Bebe", range: "0–24 meseca", text: "Mekani bodi, zeke i kompleti za prve dane i mesece." },
-    { slug: "mali", label: "Mali dečaci", range: "2–7 godina", text: "Udobni komadi za vrtić, igru i prve školske dane." },
-    { slug: "veci", label: "Veći dečaci", range: "8–14 godina", text: "Odeća za školu, sport i vikend, u kojoj se osećaju svoje." },
+    { slug: "9-24-meseca", label: "9–24 meseca", range: "Bebe", text: "Mekani bodi, zeke i kompleti za prve korake." },
+    { slug: "2-5-godina", label: "2–5 godina", range: "Mališani", text: "Udobni komadi za vrtić, igru i šetnju." },
+    { slug: "3-6-godina", label: "3–6 godina", range: "Predškolci", text: "Odeća za vrtić, proslave i vikend, u kojoj se osećaju svoje." },
   ],
   // Prilike. slug ide u URL: /prilika/skola
   occasions: [
@@ -45,7 +45,7 @@ export const shop = {
   hero: {
     eyebrow: "Nova kolekcija",
     title: "Za male avanture i velike dane.",
-    text: "Udobna, kvalitetna odeća za dečake od rođenja do 14 godina. Platite pouzećem kad paket stigne.",
+    text: "Udobna, kvalitetna odeća za dečake od 9 meseci do 6 godina. Platite pouzećem kad paket stigne.",
     primary: { label: "Pogledajte kolekciju", href: "/proizvodi" },
     secondary: { label: "Svečana odeća", href: "/prilika/svecano" },
     image: "/hero/hero-jesen.webp",

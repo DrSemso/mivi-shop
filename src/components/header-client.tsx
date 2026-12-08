@@ -11,9 +11,8 @@ import { useCart } from "./cart";
 
 type Cat = { name: string; slug: string };
 type Age = { slug: string; label: string; range: string | null };
-type Occ = { slug: string; label: string };
 
-export function HeaderClient({ categories, ages, occasions }: { categories: Cat[]; ages: Age[]; occasions: Occ[] }) {
+export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Age[] }) {
   const { count } = useCart();
   const pathname = usePathname();
   const router = useRouter();
@@ -48,6 +47,7 @@ export function HeaderClient({ categories, ages, occasions }: { categories: Cat[
         <Link href="/" aria-label="Mivi, početna" className="shrink-0"><Logo className="h-9 w-auto lg:h-10" /></Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Glavni meni">
+          <Link href="/novo" className={navLink}>Novo</Link>
           {ages.map((a) => (
             <div key={a.slug} className="group relative">
               <Link href={`/uzrast/${a.slug}`} className={navLink}>{a.label} <ChevronDown size={14} className="opacity-60" /></Link>
@@ -62,15 +62,6 @@ export function HeaderClient({ categories, ages, occasions }: { categories: Cat[
               </div>
             </div>
           ))}
-          <div className="group relative">
-            <span className={navLink + " cursor-default"} tabIndex={0}>Prilike <ChevronDown size={14} className="opacity-60" /></span>
-            <div className="invisible absolute left-1/2 top-full z-50 w-[240px] -translate-x-1/2 rounded-b-[12px] border border-line bg-card p-5 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <div className="grid gap-1.5">
-                {occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="text-[14px] hover:text-accent">{o.label}</Link>)}
-              </div>
-            </div>
-          </div>
-          <Link href="/novo" className={navLink}>Novo</Link>
           <Link href="/akcija" className={navLink + " text-accent"}>Akcija</Link>
         </nav>
 
@@ -104,18 +95,18 @@ export function HeaderClient({ categories, ages, occasions }: { categories: Cat[
             </div>
             <nav className="mt-6 space-y-6" aria-label="Meni">
               <div className="space-y-2.5">
+                <Link href="/novo" className="flex items-baseline justify-between border-b border-line pb-2.5">
+                  <span className="font-serif text-[20px] font-semibold text-navy">Novo</span>
+                </Link>
                 {ages.map((a) => (
                   <Link key={a.slug} href={`/uzrast/${a.slug}`} className="flex items-baseline justify-between border-b border-line pb-2.5">
                     <span className="font-serif text-[20px] font-semibold text-navy">{a.label}</span>
                     <span className="text-[12.5px] text-muted">{a.range}</span>
                   </Link>
                 ))}
-              </div>
-              <div>
-                <p className="eyebrow">Prilike</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {occasions.map((o) => <Link key={o.slug} href={`/prilika/${o.slug}`} className="chip">{o.label}</Link>)}
-                </div>
+                <Link href="/akcija" className="flex items-baseline justify-between border-b border-line pb-2.5">
+                  <span className="font-serif text-[20px] font-semibold text-accent">Akcija</span>
+                </Link>
               </div>
               <div>
                 <p className="eyebrow">Vrste</p>
@@ -124,8 +115,6 @@ export function HeaderClient({ categories, ages, occasions }: { categories: Cat[
                 </div>
               </div>
               <div className="grid gap-2.5 text-[15px]">
-                <Link href="/novo">Novo</Link>
-                <Link href="/akcija" className="text-accent">Akcija</Link>
                 <Link href="/nalog">Moj nalog</Link>
                 <Link href="/dostava-i-placanje">Dostava i plaćanje</Link>
                 <Link href="/vodic-za-velicine">Vodič za veličine</Link>

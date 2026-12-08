@@ -11,7 +11,7 @@ export async function Footer() {
       <div className="container-x grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <div className="[&_.logo-ink]:fill-[var(--on-dark)]"><Logo withTagline className="h-20 w-auto" /></div>
-          <p className="max-w-[260px] text-[14px] opacity-80">Udobna i kvalitetna odeća za dečake od rođenja do 14 godina.</p>
+          <p className="max-w-[260px] text-[14px] opacity-80">Udobna i kvalitetna odeća za dečake od 9 meseci do 6 godina.</p>
         </div>
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] opacity-70">Kupovina</p>

@@ -18,7 +18,7 @@ export function AdminNav({ email }: { email: string }) {
   return (
     <aside className="border-b border-line bg-paper lg:min-h-screen lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between px-5 py-4 lg:block lg:py-6">
-        <Link href="/admin"><Logo className="h-8 w-auto" /></Link>
+        <Link href="/admin"><Logo className="h-6 w-auto" /></Link>
         <p className="mt-0 text-[12px] text-muted lg:mt-1">Admin panel</p>
       </div>
       <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">

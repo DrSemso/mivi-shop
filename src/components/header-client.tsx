@@ -43,7 +43,7 @@ export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Ag
           <button onClick={() => setSearchOpen((v) => !v)} aria-label="Pretraga" className="p-2"><Search size={20} /></button>
         </div>
 
-        <Link href="/" aria-label="Mivi, početna" className="shrink-0"><Logo className="h-9 w-auto lg:h-10" /></Link>
+        <Link href="/" aria-label="Mivi, početna" className="shrink-0"><Logo className="h-7 w-auto lg:h-8" /></Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Glavni meni">
           <Link href="/novo" className={navLink}>Novo</Link>
@@ -88,7 +88,7 @@ export function HeaderClient({ categories, ages }: { categories: Cat[]; ages: Ag
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 w-[86%] max-w-[360px] overflow-y-auto bg-paper p-6">
             <div className="flex items-center justify-between">
-              <Logo className="h-8 w-auto" />
+              <Logo className="h-6 w-auto" />
               <button onClick={() => setOpen(false)} aria-label="Zatvori meni" className="-mr-2 p-2"><X size={22} /></button>
             </div>
             <nav className="mt-6 space-y-6" aria-label="Meni">

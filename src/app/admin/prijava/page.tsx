@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
   return (
     <div className="grid min-h-screen place-items-center bg-surface px-4">
       <div className="w-full max-w-[420px] rounded-[14px] border border-line bg-paper p-8">
-        <Logo className="h-10 w-auto" />
+        <Logo className="h-8 w-auto" />
         <h1 className="mt-8 font-serif text-[26px] font-semibold text-navy">Admin panel</h1>
         {"nema-pristupa" in sp ? (
           <p className="mt-2 rounded-[8px] bg-danger/10 p-3 text-[14px] text-danger">Ovaj e-mail nema administratorski pristup. Prijavite se e-mailom vlasnika prodavnice.</p>

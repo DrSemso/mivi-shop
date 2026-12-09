@@ -2,11 +2,11 @@ import { shop } from "@/shop.config";
 
 /** 5990 -> "5.990 din" */
 export function money(n: number) {
-  return `${new Intl.NumberFormat("sr-RS", { maximumFractionDigits: 0 }).format(Math.round(n))} din`;
+  return `${new Intl.NumberFormat("sr-Latn-RS", { maximumFractionDigits: 0 }).format(Math.round(n))} din`;
 }
 
 export function date(iso: string) {
-  return new Intl.DateTimeFormat("sr-RS", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("sr-Latn-RS", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 }
 
 export function shippingFor(subtotal: number) {

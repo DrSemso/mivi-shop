@@ -7,7 +7,7 @@ export async function Header() {
   return (
     <>
       <div className="bg-dark text-on-dark">
-        <div className="container-x flex h-9 items-center justify-center gap-8 overflow-hidden text-[12.5px] tracking-wide">
+        <div className="container-x flex h-10 items-center justify-center gap-8 overflow-hidden text-[13.5px] font-medium tracking-wide">
           {shop.announcements.map((a, i) => (
             <span key={a} className={i === 0 ? "" : "hidden md:inline"}>{a}</span>
           ))}

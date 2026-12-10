@@ -8,8 +8,7 @@ export const shop = {
     "Mivi je online prodavnica odeće za dečake od 9 meseci do 6 godina: majice, duksevi, pantalone, jakne, svečana odeća i pidžame. Plaćanje pouzećem, besplatna dostava preko 7.000 din.",
   locale: "sr-RS",
   contact: {
-    // Kontakt email klijenta stiže naknadno; dok je prazan, sajt prikazuje samo telefon.
-    email: "" as string,
+    email: "mivi.wear@gmail.com" as string,
     phone: "+381 66 418486" as string,
     whatsapp: "38166418486" as string, // samo cifre, za wa.me link
     instagram: "" as string,

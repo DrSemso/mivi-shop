@@ -283,3 +283,20 @@ export async function saveContent(_: FormState, f: FormData): Promise<FormState>
   revalidatePath("/", "layout");
   return { ok: true, message: "Sačuvano. Izmene su odmah na sajtu." };
 }
+
+// ---------- Recenzije ----------
+export async function setReviewStatus(f: FormData) {
+  const admin = await requireAdmin();
+  if (admin.demo) return;
+  const status = str(f, "status");
+  if (!["na_cekanju", "objavljena", "sakrivena"].includes(status)) return;
+  await createSupabaseAdmin().from("reviews").update({ status }).eq("id", str(f, "id"));
+  revalidatePath("/", "layout");
+}
+
+export async function deleteReview(f: FormData) {
+  const admin = await requireAdmin();
+  if (admin.demo) return;
+  await createSupabaseAdmin().from("reviews").delete().eq("id", str(f, "id"));
+  revalidatePath("/", "layout");
+}

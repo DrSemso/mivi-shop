@@ -13,6 +13,9 @@ import { money } from "@/lib/format";
 import { SITE_URL } from "@/lib/env";
 import { totalStock } from "@/lib/types";
 import { shop } from "@/shop.config";
+import { getProductReviews } from "@/lib/reviews";
+import { Stars } from "@/components/stars";
+import { date } from "@/lib/format";
 
 type P = { params: Promise<{ slug: string }> };
 export const revalidate = 300;
@@ -33,7 +36,7 @@ export default async function Page({ params }: P) {
   const p = await getProductBySlug((await params).slug);
   if (!p) notFound();
   const related = (await getProducts({ age: p.age_groups[0], excludeId: p.id, limit: 4 })).items;
-  const groups = await getGroups();
+  const [groups, reviews] = await Promise.all([getGroups(), getProductReviews(p.id)]);
   const ageLabel = (s: string) => groups.ages.find((g) => g.slug === s)?.label;
   const occasionLabel = (s: string) => groups.occasions.find((g) => g.slug === s)?.label;
   const inStock = totalStock(p) > 0;
@@ -61,6 +64,18 @@ export default async function Page({ params }: P) {
             color: p.color ?? undefined,
             material: p.material ?? undefined,
             category: p.category?.name,
+            ...(reviews.count
+              ? {
+                  aggregateRating: { "@type": "AggregateRating", ratingValue: reviews.avg, reviewCount: reviews.count, bestRating: 5, worstRating: 1 },
+                  review: reviews.items.slice(0, 10).map((r) => ({
+                    "@type": "Review",
+                    author: { "@type": "Person", name: r.name },
+                    datePublished: r.created_at.slice(0, 10),
+                    reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+                    ...(r.body ? { reviewBody: r.body } : {}),
+                  })),
+                }
+              : {}),
             offers: {
               "@type": "Offer",
               url: `${SITE_URL}/proizvod/${p.slug}`,
@@ -89,6 +104,11 @@ export default async function Page({ params }: P) {
         <div className="lg:sticky lg:top-24 lg:self-start">
           {p.is_new && <p className="eyebrow">Novo</p>}
           <h1 className="h-display mt-1 text-[30px] leading-tight sm:text-[36px]">{p.title}</h1>
+          {reviews.count > 0 && (
+            <a href="#recenzije" className="mt-2 inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink">
+              <Stars value={reviews.avg} /> {reviews.avg.toLocaleString("sr-Latn-RS")} · {reviews.count} {reviews.count === 1 ? "ocena" : reviews.count < 5 ? "ocene" : "ocena"}
+            </a>
+          )}
           <Price price={p.price} compare={p.compare_at_price} className="mt-3 text-[20px]" />
           {p.color && <p className="mt-1 text-[14px] text-muted">Boja: {p.color}</p>}
 
@@ -124,6 +144,24 @@ export default async function Page({ params }: P) {
           )}
         </div>
       </div>
+
+      {reviews.count > 0 && (
+        <section id="recenzije" className="mt-20 scroll-mt-24">
+          <div className="flex flex-wrap items-end gap-4">
+            <h2 className="h-display text-[28px]">Utisci kupaca</h2>
+            <p className="flex items-center gap-2 pb-1 text-[15px] text-muted"><Stars value={reviews.avg} size={18} /> {reviews.avg.toLocaleString("sr-Latn-RS")} od 5 · {reviews.count} {reviews.count === 1 ? "ocena" : reviews.count < 5 ? "ocene" : "ocena"}</p>
+          </div>
+          <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {reviews.items.map((r) => (
+              <li key={r.id} className="rounded-[12px] border border-line bg-card p-5">
+                <Stars value={r.rating} size={15} />
+                {r.body && <p className="mt-2 text-[15px]">{r.body}</p>}
+                <p className="mt-3 text-[13px] text-muted">{r.name} · {date(r.created_at)}{r.size ? ` · veličina ${r.size}` : ""} · Proverena kupovina</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-20">

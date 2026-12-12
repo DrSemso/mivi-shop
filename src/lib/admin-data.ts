@@ -122,3 +122,13 @@ export async function adminOrder(id: string): Promise<Order | null> {
   const { data } = await createSupabaseAdmin().from("orders").select("*, order_items(*)").eq("id", id).maybeSingle();
   return data as Order | null;
 }
+
+export async function adminReviews(status?: string): Promise<import("./types").Review[]> {
+  await requireAdmin();
+  if (isDemo) return [];
+  let req = createSupabaseAdmin().from("reviews").select("*, product:products(title,slug)").order("created_at", { ascending: false }).limit(500);
+  if (status) req = req.eq("status", status);
+  const { data, error } = await req;
+  if (error) throw error;
+  return data as import("./types").Review[];
+}

@@ -70,6 +70,7 @@ export default async function AccountPage() {
                     ))}
                   </ul>
                   <p className="mt-3 flex justify-between border-t border-line pt-3 text-[14.5px] font-semibold"><span>Ukupno (pouzećem)</span><span className="tabular-nums">{money(Number(o.total))}</span></p>
+                  {o.status === "isporucena" && <Link href={`/recenzija/${o.id}`} className="mt-3 inline-flex text-[14px] font-semibold text-accent link">Ocenite kupljene artikle →</Link>}
                   {o.tracking_number && <p className="mt-2 text-[13.5px] text-muted">Broj pošiljke: {o.tracking_number}</p>}
                 </li>
               ))}

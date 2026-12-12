@@ -97,3 +97,18 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 export const totalStock = (p: Pick<Product, "sizes">) => p.sizes.reduce((s, x) => s + (Number(x.stock) || 0), 0);
+
+export type ReviewStatus = "na_cekanju" | "objavljena" | "sakrivena";
+export type Review = {
+  id: string;
+  product_id: string;
+  order_id: string;
+  name: string;
+  rating: number;
+  body: string | null;
+  size: string | null;
+  status: ReviewStatus;
+  created_at: string;
+  product?: { title: string; slug: string } | null;
+};
+export const REVIEW_STATUS_LABEL: Record<ReviewStatus, string> = { na_cekanju: "Na čekanju", objavljena: "Objavljena", sakrivena: "Sakrivena" };

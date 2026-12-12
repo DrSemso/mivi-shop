@@ -9,10 +9,11 @@ export const revalidate = 300;
 const ageColors = ["bg-sand/60", "bg-olive/20", "bg-navy/12"];
 const ageCols: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
 // Slike za kartice uzrasta (public/uzrasti). Uzrast bez slike dobija običnu obojenu karticu.
-const ageImages: Record<string, string> = {
-  "9-24-meseca": "/uzrasti/9-24-meseca.webp",
-  "2-5-godina": "/uzrasti/2-5-godina.webp",
-  "3-6-godina": "/uzrasti/3-6-godina.webp",
+// Fotografije klijenta (njihovi artikli). pos = deo slike koji ostaje u kadru.
+const ageImages: Record<string, { src: string; pos: string }> = {
+  "9-24-meseca": { src: "/uzrasti/9-24-meseca-mivi.webp", pos: "50% 85%" },
+  "2-5-godina": { src: "/uzrasti/2-5-godina-mivi.webp", pos: "45% 55%" },
+  "3-6-godina": { src: "/uzrasti/3-6-godina-mivi.webp", pos: "50% 52%" },
 };
 const icons = [Banknote, Truck, Repeat, Ruler];
 
@@ -57,15 +58,14 @@ export default async function Home() {
               </Link>
             );
             return (
-              <Link key={a.slug} href={`/uzrast/${a.slug}`} className="group relative isolate flex min-h-[280px] flex-col justify-end overflow-hidden rounded-[14px] bg-navy p-7 sm:min-h-[340px]">
+              <Link key={a.slug} href={`/uzrast/${a.slug}`} className="group relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden rounded-[14px] bg-navy p-6 sm:aspect-[4/5] sm:min-h-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_30%] transition duration-500 group-hover:scale-[1.04]" />
-                <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#15202e]/90 via-[#15202e]/40 to-transparent" />
+                <img src={img.src} alt="" loading="lazy" style={{ objectPosition: img.pos }} className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+                <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#15202e]/85 via-[#15202e]/30 via-20% to-transparent to-40%" />
                 <div className="text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.35)]">
                   <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-sand">{a.range}</p>
                   <h3 className="mt-1 font-serif text-[30px] font-semibold text-white">{a.label}</h3>
-                  {a.text && <p className="mt-1.5 max-w-[300px] text-[14.5px] text-white/85">{a.text}</p>}
-                  <span className="mt-4 inline-flex items-center gap-2 text-[14px] font-semibold text-white group-hover:text-sand">Pogledaj <ArrowRight size={16} /></span>
+                  <span className="mt-2 inline-flex items-center gap-2 text-[14px] font-semibold text-white group-hover:text-sand">Pogledaj <ArrowRight size={16} /></span>
                 </div>
               </Link>
             );

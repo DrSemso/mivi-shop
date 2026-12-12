@@ -265,3 +265,21 @@ export async function updateOrder(_: FormState, f: FormData): Promise<FormState>
   revalidatePath(`/admin/narudzbe/${id}`);
   return { ok: true, message: notify && before?.status !== status ? "Sačuvano, kupcu je poslat e-mail." : "Sačuvano." };
 }
+
+// ---------- Sadržaj sajta (tekstovi) ----------
+export async function saveContent(_: FormState, f: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  if (admin.demo) return { ok: false, message: DEMO_MSG };
+  const { mergeContent } = await import("@/lib/content");
+  const content = mergeContent(parseJson<unknown>(str(f, "content"), null));
+  try {
+    const img = f.get("hero_image");
+    if (img instanceof File && img.size > 0) content.hero.image = await upload(img);
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Slika nije učitana." };
+  }
+  const { error } = await createSupabaseAdmin().from("site_content").upsert({ key: "site", value: content, updated_at: new Date().toISOString() });
+  if (error) return { ok: false, message: "Nije sačuvano: " + error.message };
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Sačuvano. Izmene su odmah na sajtu." };
+}

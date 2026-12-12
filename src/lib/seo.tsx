@@ -12,7 +12,7 @@ export function listingMeta(path: string, title: string, sp: SP, description?: s
   return { title: fullTitle, description: description ?? undefined, alternates: { canonical }, openGraph: { title: fullTitle, url: canonical } };
 }
 
-export function siteJsonLd() {
+export function siteJsonLd(contact: { email: string; phone: string } = shop.contact) {
   return [
     {
       "@context": "https://schema.org",
@@ -22,8 +22,8 @@ export function siteJsonLd() {
       url: SITE_URL,
       logo: `${SITE_URL}/brand/mivi-logo.png`,
       description: shop.description,
-      ...(shop.contact.email ? { email: shop.contact.email } : {}),
-      ...(shop.contact.phone ? { telephone: shop.contact.phone } : {}),
+      ...(contact.email ? { email: contact.email } : {}),
+      ...(contact.phone ? { telephone: contact.phone } : {}),
       address: { "@type": "PostalAddress", addressCountry: "RS" },
       paymentAccepted: "Cash on delivery",
       currenciesAccepted: "RSD",

@@ -2,16 +2,18 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { shop } from "@/shop.config";
 import { getGroups } from "@/lib/data";
+import { getContent } from "@/lib/content";
 
 export async function Footer() {
-  const { ages } = await getGroups();
+  const [{ ages }, c] = await Promise.all([getGroups(), getContent()]);
+  const k = c.contact;
   const year = new Date().getFullYear();
   return (
     <footer className="mt-24 bg-dark text-on-dark">
       <div className="container-x grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <div className="[&_.logo-ink]:fill-[var(--on-dark)]"><Logo withTagline className="h-24 w-auto" /></div>
-          <p className="max-w-[260px] text-[14px] opacity-80">Udobna i kvalitetna odeća za dečake od 9 meseci do 6 godina.</p>
+          <p className="max-w-[260px] text-[14px] opacity-80">{c.footerText}</p>
         </div>
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] opacity-70">Kupovina</p>
@@ -33,10 +35,10 @@ export async function Footer() {
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] opacity-70">Kontakt</p>
           <ul className="mt-4 space-y-2 text-[14px]">
-            {shop.contact.email && <li><a href={`mailto:${shop.contact.email}`} className="hover:underline">{shop.contact.email}</a></li>}
-            {shop.contact.phone && <li><a href={`tel:${shop.contact.phone.replace(/\s/g, "")}`} className="hover:underline">{shop.contact.phone}</a></li>}
-            {shop.contact.whatsapp && <li><a href={`https://wa.me/${shop.contact.whatsapp}`} className="hover:underline">WhatsApp</a></li>}
-            {shop.contact.instagram && <li><a href={shop.contact.instagram} className="hover:underline">Instagram</a></li>}
+            {k.email && <li><a href={`mailto:${k.email}`} className="hover:underline">{k.email}</a></li>}
+            {k.phone && <li><a href={`tel:${k.phone.replace(/\s/g, "")}`} className="hover:underline">{k.phone}</a></li>}
+            {k.whatsapp && <li><a href={`https://wa.me/${k.whatsapp}`} className="hover:underline">WhatsApp</a></li>}
+            {k.instagram && <li><a href={k.instagram} className="hover:underline">Instagram</a></li>}
           </ul>
         </div>
       </div>

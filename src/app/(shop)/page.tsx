@@ -1,3 +1,4 @@
+import { getContent } from "@/lib/content";
 import Link from "next/link";
 import { ArrowRight, Banknote, Repeat, Ruler, Truck } from "lucide-react";
 import { getGroups, getProducts } from "@/lib/data";
@@ -18,22 +19,22 @@ const ageImages: Record<string, { src: string; pos: string }> = {
 const icons = [Banknote, Truck, Repeat, Ruler];
 
 export default async function Home() {
-  const [featured, fresh, { ages }] = await Promise.all([getProducts({ featured: true, limit: 8 }), getProducts({ isNew: true, limit: 4 }), getGroups()]);
+  const [featured, fresh, { ages }, c] = await Promise.all([getProducts({ featured: true, limit: 8 }), getProducts({ isNew: true, limit: 4 }), getGroups(), getContent()]);
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={shop.hero.image} alt={shop.hero.imageAlt} className="absolute inset-0 -z-10 h-full w-full object-cover object-[80%_15%] md:object-[70%_15%]" fetchPriority="high" />
+        <img src={c.hero.image} alt={c.hero.imageAlt} className="absolute inset-0 -z-10 h-full w-full object-cover object-[80%_15%] md:object-[70%_15%]" fetchPriority="high" />
         {/* Zatamnjenje iza teksta: na telefonu odozdo, na većem ekranu s leva. */}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#15202e]/90 via-[#15202e]/45 to-transparent md:bg-gradient-to-r md:from-[#15202e]/80 md:via-[#15202e]/35 md:to-transparent" />
         <div className="container-x flex min-h-[580px] items-end pb-10 pt-48 sm:min-h-[620px] md:min-h-[600px] md:items-center md:py-24 lg:min-h-[660px]">
           <div className="max-w-[560px] text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
-            <p className="text-[12.5px] font-semibold uppercase tracking-[0.16em] text-sand">{shop.hero.eyebrow}</p>
-            <h1 className="mt-3 font-serif text-[40px] font-semibold leading-[1.05] tracking-[-0.01em] text-white sm:text-[56px]">{shop.hero.title}</h1>
-            <p className="mt-5 max-w-[500px] text-[16.5px] text-white/90">{shop.hero.text}</p>
+            <p className="text-[12.5px] font-semibold uppercase tracking-[0.16em] text-sand">{c.hero.eyebrow}</p>
+            <h1 className="mt-3 font-serif text-[40px] font-semibold leading-[1.05] tracking-[-0.01em] text-white sm:text-[56px]">{c.hero.title}</h1>
+            <p className="mt-5 max-w-[500px] text-[16.5px] text-white/90">{c.hero.text}</p>
             <div className="mt-8 flex flex-wrap gap-3 [text-shadow:none]">
-              <Link href={shop.hero.primary.href} className="btn btn-accent px-6 py-3.5">{shop.hero.primary.label}</Link>
-              <Link href={shop.hero.secondary.href} className="btn border border-white/80 px-6 py-3.5 text-white hover:bg-white hover:text-navy">{shop.hero.secondary.label}</Link>
+              <Link href={shop.hero.primary.href} className="btn btn-accent px-6 py-3.5">{c.hero.primaryLabel}</Link>
+              <Link href={shop.hero.secondary.href} className="btn border border-white/80 px-6 py-3.5 text-white hover:bg-white hover:text-navy">{c.hero.secondaryLabel}</Link>
             </div>
             <p className="mt-5 text-[13px] text-white/80">Dostava širom Srbije · Plaćanje pouzećem</p>
           </div>
@@ -87,7 +88,7 @@ export default async function Home() {
 
       <section className="bg-surface">
         <div className="container-x grid grid-cols-1 gap-8 py-14 sm:grid-cols-2 lg:grid-cols-4">
-          {shop.advantages.map((a, i) => {
+          {c.advantages.map((a, i) => {
             const Icon = icons[i % icons.length];
             return (
               <div key={a.title}>

@@ -1,3 +1,4 @@
+import { getContent } from "./content";
 import "server-only";
 import { shop } from "@/shop.config";
 import { date, money } from "./format";
@@ -21,7 +22,7 @@ export async function sendMail({ to, subject, html, replyTo }: Mail) {
       to: to.split(",").map((a) => a.trim()).filter(Boolean),
       subject,
       html,
-      reply_to: replyTo ?? (shop.contact.email || process.env.OWNER_EMAIL?.split(",")[0]?.trim() || undefined),
+      reply_to: replyTo ?? ((await getContent()).contact.email || process.env.OWNER_EMAIL?.split(",")[0]?.trim() || undefined),
     }),
   });
   if (!res.ok) console.error("email failed", res.status, await res.text().catch(() => ""));
@@ -29,7 +30,7 @@ export async function sendMail({ to, subject, html, replyTo }: Mail) {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-function layout(title: string, body: string) {
+function layout(title: string, body: string, contact: { email: string; phone: string } = shop.contact) {
   return `<!doctype html><html><body style="margin:0;background:#f6f1e9;font-family:Helvetica,Arial,sans-serif;color:#1c2633">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e9;padding:24px 12px"><tr><td align="center">
 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fffdf9;border:1px solid #ddd2c0;border-radius:12px">
@@ -38,7 +39,7 @@ function layout(title: string, body: string) {
 <h1 style="font-family:Georgia,serif;font-size:24px;margin:0 0 16px;color:#1f3a5f">${esc(title)}</h1>
 ${body}
 </td></tr>
-<tr><td style="padding:18px 28px;border-top:1px solid #ddd2c0;color:#6b6f72;font-size:12px">${esc(shop.name)}${shop.contact.email ? ` · ${esc(shop.contact.email)}` : ""}${shop.contact.phone ? ` · ${esc(shop.contact.phone)}` : ""}</td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #ddd2c0;color:#6b6f72;font-size:12px">${esc(shop.name)}${contact.email ? ` · ${esc(contact.email)}` : ""}${contact.phone ? ` · ${esc(contact.phone)}` : ""}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -57,16 +58,19 @@ function address(order: Order) {
 }
 
 export async function sendOrderEmails(order: Order, items: Pick<OrderItem, "title" | "size" | "price" | "quantity">[]) {
+  const { contact } = await getContent();
   const customer = layout(
     `Hvala, porudžbina #${order.number} je primljena`,
     `<p style="font-size:15px;line-height:1.6">Poštovani/a ${esc(order.full_name.split(" ")[0])}, primili smo vašu porudžbinu od ${date(order.created_at)}. Javićemo vam se kad paket pošaljemo. Iznos plaćate kuriru pri preuzimanju.</p>
 ${itemsTable(order, items)}${address(order)}
 <p style="font-size:14px;margin-top:24px">Ako veličina ne odgovara, menjamo je u roku od ${shop.shipping.exchangeDays} dana. Status porudžbine pratite na <a href="${SITE_URL}/nalog" style="color:#c8643b">Moj nalog</a>, prijavom sa ovom e-mail adresom.</p>`,
+    contact,
   );
   const owner = layout(
     `Nova porudžbina #${order.number}`,
     `<p style="font-size:15px">${esc(order.full_name)} · ${esc(order.email)} · ${esc(order.phone)}</p>${itemsTable(order, items)}${address(order)}
 <p style="margin-top:24px"><a href="${SITE_URL}/admin/narudzbe/${order.id}" style="background:#1f3a5f;color:#fff;padding:10px 16px;text-decoration:none;font-size:14px;border-radius:8px">Otvori u admin panelu</a></p>`,
+    contact,
   );
   await Promise.all([
     sendMail({ to: order.email, subject: `Potvrda porudžbine #${order.number}`, html: customer }),
@@ -77,13 +81,14 @@ ${itemsTable(order, items)}${address(order)}
 }
 
 export async function sendStatusEmail(order: Order) {
+  const { contact } = await getContent();
   const text: Partial<Record<Order["status"], string>> = {
     potvrdjena: "Vaša porudžbina je potvrđena i pripremamo je za slanje.",
     poslata: `Vaša porudžbina je predata kurirskoj službi.${order.tracking_number ? ` Broj pošiljke: <b>${esc(order.tracking_number)}</b>.` : ""} Iznos od ${money(order.total)} plaćate kuriru.`,
-    otkazana: `Vaša porudžbina je otkazana. Ako je ovo greška, javite nam se na ${esc(shop.contact.phone || shop.contact.email)}.`,
+    otkazana: `Vaša porudžbina je otkazana. Ako je ovo greška, javite nam se na ${esc(contact.phone || contact.email)}.`,
   };
   const body = text[order.status];
   if (!body) return;
   const word = order.status === "poslata" ? "poslata" : order.status === "otkazana" ? "otkazana" : "potvrđena";
-  await sendMail({ to: order.email, subject: `Porudžbina #${order.number}: ${word}`, html: layout(`Porudžbina #${order.number}`, `<p style="font-size:15px;line-height:1.6">${body}</p>`) });
+  await sendMail({ to: order.email, subject: `Porudžbina #${order.number}: ${word}`, html: layout(`Porudžbina #${order.number}`, `<p style="font-size:15px;line-height:1.6">${body}</p>`, contact) });
 }

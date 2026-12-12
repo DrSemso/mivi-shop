@@ -129,6 +129,6 @@ export async function adminReviews(status?: string): Promise<import("./types").R
   let req = createSupabaseAdmin().from("reviews").select("*, product:products(title,slug)").order("created_at", { ascending: false }).limit(500);
   if (status) req = req.eq("status", status);
   const { data, error } = await req;
-  if (error) throw error;
+  if (error) return []; // tabela još ne postoji ili privremena greška: prazan spisak umesto pada stranice
   return data as import("./types").Review[];
 }

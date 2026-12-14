@@ -7,7 +7,7 @@ export function SizeChartTable({ chart, highlight }: { chart: SizeChart; highlig
     <div className="overflow-x-auto rounded-[10px] border border-line">
       <table className="w-full min-w-[420px] border-collapse text-left text-[14px]">
         <thead className="bg-surface">
-          <tr>{chart.columns.map((c, i) => <th key={i} className="whitespace-nowrap px-3.5 py-2.5 font-semibold">{c}</th>)}</tr>
+          <tr>{chart.columns.map((c, i) => <th key={i} className="min-w-[84px] px-3.5 py-2.5 align-bottom font-semibold leading-snug">{c}</th>)}</tr>
         </thead>
         <tbody>
           {chart.rows.map((r, i) => (

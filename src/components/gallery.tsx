@@ -24,9 +24,9 @@ export function Gallery({ images, title, video }: { images: string[]; title: str
     <ProductImage src={cur.src} alt={title} priority={i === 0} />
   );
 
-  if (items.length <= 1) return main;
+  if (items.length <= 1) return <div className="min-w-0">{main}</div>;
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-[76px_1fr]">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-[76px_minmax(0,1fr)]">
       <div className="order-2 flex gap-2 overflow-x-auto md:order-1 md:flex-col">
         {items.map((it, n) => (
           <button key={it.kind + it.src} onClick={() => { setI(n); setPicked(true); }} aria-label={it.kind === "video" ? "Video" : `Slika ${n + 1}`} className={`relative w-[68px] shrink-0 rounded-[10px] ring-2 md:w-full ${n === i ? "ring-navy" : "ring-transparent"}`}>
@@ -37,7 +37,7 @@ export function Gallery({ images, title, video }: { images: string[]; title: str
           </button>
         ))}
       </div>
-      <div className="order-1 md:order-2">{main}</div>
+      <div className="order-1 min-w-0 md:order-2">{main}</div>
     </div>
   );
 }

@@ -34,6 +34,7 @@ export function normalize(p: Product): Product {
     compare_at_price: p.compare_at_price == null ? null : Number(p.compare_at_price),
     sizes: Array.isArray(p.sizes) ? p.sizes.map((s) => ({ label: String(s.label), stock: Number(s.stock) || 0 })) : [],
     images: p.images ?? [],
+    video: p.video ?? null,
     age_groups: p.age_groups ?? [],
     occasions: p.occasions ?? [],
   };

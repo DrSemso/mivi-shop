@@ -34,6 +34,23 @@ async function upload(file: File) {
   return db.storage.from("products").getPublicUrl(path).data.publicUrl;
 }
 
+// Video ide direktno iz pregledača u Supabase (fajlovi do 100 MB), server samo izda potpisan link.
+const VIDEO_PREFIX = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/`;
+function cleanVideo(url: string) {
+  return url && url.startsWith(VIDEO_PREFIX) ? url : null;
+}
+
+export async function createVideoUpload(ext: string): Promise<{ ok: true; path: string; token: string; url: string } | { ok: false; message: string }> {
+  const admin = await requireAdmin();
+  if (admin.demo) return { ok: false, message: DEMO_MSG };
+  const safe = ["mp4", "mov", "webm"].includes(ext.toLowerCase()) ? ext.toLowerCase() : "mp4";
+  const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.${safe}`;
+  const db = createSupabaseAdmin();
+  const { data, error } = await db.storage.from("videos").createSignedUploadUrl(path);
+  if (error || !data) return { ok: false, message: "Video ne može da se pošalje: " + (error?.message ?? "nepoznata greška") };
+  return { ok: true, path, token: data.token, url: db.storage.from("videos").getPublicUrl(path).data.publicUrl };
+}
+
 function parseJson<T>(raw: string, fallback: T): T {
   try {
     return raw ? (JSON.parse(raw) as T) : fallback;
@@ -85,6 +102,7 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
       price,
       compare_at_price: compare == null || Number.isNaN(compare) || compare <= price ? null : compare,
       images,
+      video: cleanVideo(str(f, "video")),
       category_id: opt(f, "category_id"),
       age_groups: ages,
       occasions,

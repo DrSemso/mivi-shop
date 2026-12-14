@@ -99,7 +99,7 @@ export default async function Page({ params }: P) {
       </nav>
 
       <div className="mt-5 grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-        <Gallery images={p.images} title={p.title} />
+        <Gallery images={p.images} title={p.title} video={p.video} />
 
         <div className="lg:sticky lg:top-24 lg:self-start">
           {p.is_new && <p className="eyebrow">Novo</p>}

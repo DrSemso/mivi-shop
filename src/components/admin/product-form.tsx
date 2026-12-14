@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { ChevronLeft, ChevronRight, ImagePlus, X } from "lucide-react";
 import { saveProduct } from "@/app/admin/actions";
 import { SizeEditor } from "./size-editor";
+import { VideoField } from "./video-field";
 import type { Category, MenuGroup, Product, SizeChart, SizeOption } from "@/lib/types";
 
 type Props = {
@@ -105,6 +106,11 @@ export function ProductForm({ product: p, categories, ages, occasions, copyFrom 
               <input type="file" name="images" accept="image/*" multiple className="sr-only" onChange={(e) => setFresh(Array.from(e.target.files ?? []).map((f) => URL.createObjectURL(f)))} />
             </label>
           </div>
+        </section>
+
+        <section className={section}>
+          <h2 className={h2}>Video</h2>
+          <VideoField initial={p?.video} />
         </section>
       </div>
 

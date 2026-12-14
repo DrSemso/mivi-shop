@@ -27,6 +27,7 @@ export type Product = {
   price: number;
   compare_at_price: number | null;
   images: string[];
+  video?: string | null;
   category_id: string | null;
   age_groups: string[];
   occasions: string[];

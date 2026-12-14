@@ -6,27 +6,34 @@ import type { SizeChart, SizeOption } from "@/lib/types";
 
 type Template = { name: string; columns: string[]; rows: string[][] };
 
-// Gotovi početni oblici tabele; vlasnik posle upiše mere svog modela.
+// Standardno zaglavlje tabele mera za sve proizvode (Mivi, dogovor 14. dec): uvek isti nazivi i redosled.
+// Kolona koja ostane prazna (npr. nogavica kod majice) se kupcu ne prikazuje.
+export const STANDARD_COLUMNS = [
+  "Veličina",
+  "Dužina gornjeg dela (cm)",
+  "Poluobim grudi (cm)",
+  "Dužina rukava (cm)",
+  "Dužina donjeg dela (cm)",
+  "Unutrašnja nogavica (cm)",
+  "Struk - poluobim (cm)",
+];
+
+// Gotove veličine; vlasnik posle upiše mere svog modela.
 const TEMPLATES: Template[] = [
-  {
-    name: "Deca 2–14 god (visina u cm)",
-    columns: ["Veličina", "Visina (cm)", "Obim grudi (cm)", "Dužina (cm)"],
-    rows: [["2 god / 92"], ["4 god / 104"], ["6 god / 116"], ["8 god / 128"], ["10 god / 140"], ["12 god / 152"], ["14 god / 164"]],
-  },
-  {
-    name: "Bebe 0–24 meseca",
-    columns: ["Veličina", "Uzrast", "Visina (cm)"],
-    rows: [["56", "0–1 mesec"], ["62", "2–3 meseca"], ["68", "4–6 meseci"], ["74", "6–9 meseci"], ["80", "9–12 meseci"], ["86", "12–18 meseci"], ["92", "18–24 meseca"]],
-  },
-  {
-    name: "Pantalone (struk i dužina nogavice)",
-    columns: ["Veličina", "Visina (cm)", "Obim struka (cm)", "Dužina nogavice (cm)"],
-    rows: [["4 god / 104"], ["6 god / 116"], ["8 god / 128"], ["10 god / 140"], ["12 god / 152"]],
-  },
-  { name: "Jedna veličina", columns: ["Veličina"], rows: [["Univerzalna"]] },
+  { name: "9 meseci – 3 godine", columns: STANDARD_COLUMNS, rows: [["9-12 / 80"], ["12-18 / 86"], ["18-24 / 92"], ["24-36 / 98"]] },
+  { name: "2–6 godina", columns: STANDARD_COLUMNS, rows: [["2 god / 92"], ["3 god / 98"], ["4 god / 104"], ["5 god / 110"], ["6 god / 116"]] },
+  { name: "Jedna veličina", columns: STANDARD_COLUMNS, rows: [["Univerzalna"]] },
 ];
 
 type Row = { cells: string[]; stock: string };
+
+/** Stara tabela sa 7 kolona (ručno kucani nazivi) dobija standardne nazive; ostalo ostaje kako jeste. */
+function normalize(t: { columns: string[]; rows: string[][] }) {
+  if (t.columns.length === STANDARD_COLUMNS.length) return { columns: STANDARD_COLUMNS, rows: t.rows };
+  if (t.columns.length === 1) return { columns: STANDARD_COLUMNS, rows: t.rows.map((r) => [r[0] ?? ""]) };
+  return t;
+}
+const isStandard = (c: string) => STANDARD_COLUMNS.includes(c);
 
 /**
  * Jedna tabela za veličine, stanje i mere: prva kolona je oznaka veličine (kupac je bira dugmetom),
@@ -39,19 +46,21 @@ export function SizeEditor({ sizes, chart, copyFrom }: {
 }) {
   const initial = useMemo(() => {
     if (chart?.columns?.length) {
-      const rows = chart.rows.map((r) => ({ cells: chart.columns.map((_, i) => r[i] ?? ""), stock: String(sizes.find((s) => s.label === r[0])?.stock ?? 0) }));
+      const c = normalize(chart);
+      const rows = c.rows.map((r) => ({ cells: c.columns.map((_, i) => r[i] ?? ""), stock: String(sizes.find((s) => s.label === r[0])?.stock ?? 0) }));
       // Veličine koje postoje bez reda u tabeli mera (ne bi trebalo, ali da se ne izgube).
-      sizes.filter((s) => !chart.rows.some((r) => r[0] === s.label)).forEach((s) => rows.push({ cells: chart.columns.map((_, i) => (i === 0 ? s.label : "")), stock: String(s.stock) }));
-      return { columns: chart.columns, rows };
+      sizes.filter((s) => !c.rows.some((r) => r[0] === s.label)).forEach((s) => rows.push({ cells: c.columns.map((_, i) => (i === 0 ? s.label : "")), stock: String(s.stock) }));
+      return { columns: c.columns, rows };
     }
-    if (sizes.length) return { columns: ["Veličina"], rows: sizes.map((s) => ({ cells: [s.label], stock: String(s.stock) })) };
+    if (sizes.length) return { columns: STANDARD_COLUMNS, rows: sizes.map((s) => ({ cells: STANDARD_COLUMNS.map((_, i) => (i === 0 ? s.label : "")), stock: String(s.stock) })) };
     return { columns: TEMPLATES[0].columns, rows: TEMPLATES[0].rows.map((r) => ({ cells: TEMPLATES[0].columns.map((_, i) => r[i] ?? ""), stock: "0" })) };
   }, [chart, sizes]);
 
   const [columns, setColumns] = useState<string[]>(initial.columns);
   const [rows, setRows] = useState<Row[]>(initial.rows);
 
-  function load(t: { columns: string[]; rows: string[][] }, stock?: SizeOption[]) {
+  function load(src: { columns: string[]; rows: string[][] }, stock?: SizeOption[]) {
+    const t = normalize(src);
     if (rows.some((r) => r.cells.slice(1).some((c) => c.trim())) && !confirm("Zameniti trenutnu tabelu?")) return;
     setColumns(t.columns);
     setRows(t.rows.map((r) => ({ cells: t.columns.map((_, i) => r[i] ?? ""), stock: String(stock?.find((s) => s.label === r[0])?.stock ?? 0) })));
@@ -108,14 +117,17 @@ export function SizeEditor({ sizes, chart, copyFrom }: {
               {columns.map((c, ci) => [ci === 1 ? stockHead : null, (
                 <th key={`c${ci}`} className="p-1.5 text-left align-bottom">
                   <div className="flex items-center gap-1">
-                    <input
-                      value={c}
-                      onChange={(e) => setColumns((cs) => cs.map((x, i) => (i === ci ? e.target.value : x)))}
-                      readOnly={ci === 0}
-                      className={`w-full min-w-[90px] rounded-[6px] border border-transparent bg-transparent px-2 py-1.5 font-semibold ${ci === 0 ? "" : "hover:border-line focus:border-ink focus:bg-card"}`}
-                      aria-label={`Naziv kolone ${ci + 1}`}
-                    />
-                    {ci > 0 && <button type="button" onClick={() => delCol(ci)} aria-label="Ukloni kolonu" className="p-1 text-muted hover:text-danger"><X size={14} /></button>}
+                    {isStandard(c) ? (
+                      <span className="block min-w-[90px] px-2 py-1.5 font-semibold leading-snug">{c}</span>
+                    ) : (
+                      <input
+                        value={c}
+                        onChange={(e) => setColumns((cs) => cs.map((x, i) => (i === ci ? e.target.value : x)))}
+                        className="w-full min-w-[90px] rounded-[6px] border border-transparent bg-transparent px-2 py-1.5 font-semibold hover:border-line focus:border-ink focus:bg-card"
+                        aria-label={`Naziv kolone ${ci + 1}`}
+                      />
+                    )}
+                    {ci > 0 && !isStandard(c) && <button type="button" onClick={() => delCol(ci)} aria-label="Ukloni kolonu" className="p-1 text-muted hover:text-danger"><X size={14} /></button>}
                   </div>
                 </th>
               )])}
@@ -154,7 +166,7 @@ export function SizeEditor({ sizes, chart, copyFrom }: {
       </div>
       <p className="text-[13px] text-muted">
         Prva kolona je veličina koju kupac bira. „Na stanju” vidite samo vi. Ostale kolone su mere ovog modela i prikazuju se kupcu kao tabela mera.
-        Kolone možete preimenovati, dodati ili ukloniti.
+        Nazivi mera su uvek isti. Ako neka mera ne postoji za ovaj artikal (npr. nogavica kod majice), ostavite je praznu: kupac je neće videti. Sa + možete dodati posebnu meru.
       </p>
     </div>
   );

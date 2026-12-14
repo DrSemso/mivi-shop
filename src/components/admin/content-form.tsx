@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { saveContent } from "@/app/admin/actions";
 import type { SiteContent } from "@/lib/content";
@@ -23,6 +23,22 @@ function Field({ label, value, onChange, area, hint }: { label: string; value: s
   );
 }
 
+/** Smanjuje fotografiju sa telefona (do 1080 px širine) pre slanja, da više slika stane u jedno čuvanje. */
+async function shrink(file: File): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1080 / bmp.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file;
+  }
+}
+
 function move<T>(list: T[], i: number, d: number) {
   const next = [...list];
   const j = i + d;
@@ -37,6 +53,14 @@ export function ContentForm({ content }: { content: SiteContent }) {
   const [state, action, pending] = useActionState(saveContent, null);
   const set = <K extends keyof SiteContent>(k: K, v: SiteContent[K]) => setC((x) => ({ ...x, [k]: v }));
   const hero = (k: keyof SiteContent["hero"], v: string) => set("hero", { ...c.hero, [k]: v });
+  const ig = (v: Partial<SiteContent["instagram"]>) => set("instagram", { ...c.instagram, ...v });
+  const igInput = useRef<HTMLInputElement>(null);
+  const [igNew, setIgNew] = useState<string[]>([]);
+  const igRoom = 8 - c.instagram.posts.length;
+  // Posle čuvanja novih slika učitaj stranu ponovo, da forma ima njihove adrese (inače bi ih sledeće čuvanje izbrisalo).
+  useEffect(() => {
+    if (state?.ok && (igNew.length || preview)) window.location.reload();
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <form action={action} className="space-y-6 pb-24">
@@ -117,13 +141,64 @@ export function ContentForm({ content }: { content: SiteContent }) {
         </div>
       </section>
 
+      <section id="instagram" className={card}>
+        <h2 className={h2}>Instagram na početnoj</h2>
+        <p className="mt-1 text-[13.5px] text-muted">Sekcija pred kraj početne strane. Klik na bilo koju sliku vodi na Instagram profil (link je dole u Kontaktu). Najbolje uspravne slike, do 8 komada.</p>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Naslov" value={c.instagram.title} onChange={(v) => ig({ title: v })} />
+          <Field label="Tekst ispod naslova" value={c.instagram.text} onChange={(v) => ig({ text: v })} />
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {c.instagram.posts.map((src, i) => (
+            <div key={src + i} className="rounded-[10px] border border-line bg-surface p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" className="aspect-[4/5] w-full rounded-[6px] object-cover" />
+              <div className="mt-2 flex justify-center gap-1.5">
+                <button type="button" aria-label="Levo" disabled={i === 0} onClick={() => ig({ posts: move(c.instagram.posts, i, -1) })} className={iconBtn}><ArrowUp size={16} className="-rotate-90" /></button>
+                <button type="button" aria-label="Desno" disabled={i === c.instagram.posts.length - 1} onClick={() => ig({ posts: move(c.instagram.posts, i, 1) })} className={iconBtn}><ArrowDown size={16} className="-rotate-90" /></button>
+                <button type="button" aria-label="Ukloni sliku" onClick={() => ig({ posts: c.instagram.posts.filter((_, j) => j !== i) })} className={iconBtn}><Trash2 size={16} /></button>
+              </div>
+            </div>
+          ))}
+          {igNew.map((src) => (
+            <div key={src} className="rounded-[10px] border border-dashed border-accent p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" className="aspect-[4/5] w-full rounded-[6px] object-cover" />
+              <p className="mt-2 text-center text-[12.5px] text-muted">Nova, posle čuvanja</p>
+            </div>
+          ))}
+        </div>
+        {igRoom > 0 ? (
+          <label className="btn mt-4 cursor-pointer border border-line"><ImagePlus size={16} /> Dodaj slike
+            <input
+              ref={igInput}
+              type="file"
+              name="ig_images"
+              accept="image/*"
+              multiple
+              className="sr-only"
+              onChange={async (e) => {
+                const picked = Array.from(e.target.files ?? []).slice(0, igRoom);
+                const small = await Promise.all(picked.map(shrink));
+                const dt = new DataTransfer();
+                small.forEach((f) => dt.items.add(f));
+                if (igInput.current) igInput.current.files = dt.files;
+                setIgNew(small.map((f) => URL.createObjectURL(f)));
+              }}
+            />
+          </label>
+        ) : (
+          <p className="mt-4 text-[13px] text-muted">Ima već 8 slika. Uklonite neku da biste dodali novu.</p>
+        )}
+      </section>
+
       <section id="kontakt" className={card}>
         <h2 className={h2}>Kontakt i podnožje</h2>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="E-mail" value={c.contact.email} onChange={(v) => set("contact", { ...c.contact, email: v })} />
           <Field label="Telefon" value={c.contact.phone} onChange={(v) => set("contact", { ...c.contact, phone: v })} />
           <Field label="WhatsApp (samo cifre, npr. 38166418486)" value={c.contact.whatsapp} onChange={(v) => set("contact", { ...c.contact, whatsapp: v.replace(/\D/g, "") })} />
-          <Field label="Instagram (ceo link)" value={c.contact.instagram} onChange={(v) => set("contact", { ...c.contact, instagram: v })} hint="npr. https://instagram.com/mivi.wear" />
+          <Field label="Instagram (ceo link)" value={c.contact.instagram} onChange={(v) => set("contact", { ...c.contact, instagram: v })} hint="npr. https://www.instagram.com/mivi.rs/" />
         </div>
         <div className="mt-4"><Field label="Tekst ispod logoa u podnožju" value={c.footerText} onChange={(v) => set("footerText", v)} area /></div>
       </section>

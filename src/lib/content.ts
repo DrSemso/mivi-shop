@@ -13,6 +13,8 @@ export type SiteContent = {
   faq: { q: string; a: string }[];
   contact: { email: string; phone: string; whatsapp: string; instagram: string };
   footerText: string;
+  /** Sekcija pred kraj početne: slike objava sa Instagrama, klik vodi na profil (contact.instagram). */
+  instagram: { title: string; text: string; posts: string[] };
 };
 
 export function defaultContent(): SiteContent {
@@ -31,6 +33,11 @@ export function defaultContent(): SiteContent {
     faq: shop.faq.map((f) => ({ ...f })),
     contact: { ...shop.contact },
     footerText: "Udobna i kvalitetna odeća za dečake od 9 meseci do 6 godina.",
+    instagram: {
+      title: "Pratite nas na Instagramu",
+      text: "Novi modeli, kombinacije i naši mali modeli prvo stižu na Instagram.",
+      posts: [1, 2, 3, 4].map((i) => `/instagram/mivi-${i}.webp`),
+    },
   };
 }
 
@@ -49,6 +56,14 @@ export function mergeContent(saved: unknown): SiteContent {
     faq: Array.isArray(s.faq) ? s.faq.map((f) => obj(f, { q: "", a: "" })).filter((f) => f.q.trim() && f.a.trim()) : d.faq,
     contact: obj(s.contact, d.contact),
     footerText: txt(s.footerText, d.footerText),
+    instagram: (() => {
+      const ig = (s.instagram ?? {}) as Partial<SiteContent["instagram"]>;
+      return {
+        title: txt(ig.title, d.instagram.title),
+        text: txt(ig.text, d.instagram.text),
+        posts: Array.isArray(ig.posts) ? ig.posts.filter((x): x is string => typeof x === "string" && !!x.trim()).slice(0, 8) : d.instagram.posts,
+      };
+    })(),
   };
 }
 

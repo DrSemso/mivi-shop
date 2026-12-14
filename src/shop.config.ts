@@ -11,7 +11,7 @@ export const shop = {
     email: "mivi.wear@gmail.com" as string,
     phone: "+381 66 418486" as string,
     whatsapp: "38166418486" as string, // samo cifre, za wa.me link
-    instagram: "" as string,
+    instagram: "https://www.instagram.com/mivi.rs/" as string,
   },
   shipping: {
     price: 600,

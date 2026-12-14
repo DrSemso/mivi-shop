@@ -293,6 +293,9 @@ export async function saveContent(_: FormState, f: FormData): Promise<FormState>
   try {
     const img = f.get("hero_image");
     if (img instanceof File && img.size > 0) content.hero.image = await upload(img);
+    for (const f2 of f.getAll("ig_images")) {
+      if (f2 instanceof File && f2.size > 0 && content.instagram.posts.length < 8) content.instagram.posts.push(await upload(f2));
+    }
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Slika nije učitana." };
   }

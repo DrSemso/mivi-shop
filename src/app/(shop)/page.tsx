@@ -112,6 +112,49 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {c.contact.instagram && c.instagram.posts.length > 0 && (
+        <section className="border-t border-line bg-surface">
+          <div className="container-x py-16">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <a href={c.contact.instagram} target="_blank" rel="noopener" className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent hover:underline">
+                  <InstagramIcon size={16} /> {igHandle(c.contact.instagram)}
+                </a>
+                <h2 className="mt-2 h-display text-[30px] sm:text-[36px]">{c.instagram.title}</h2>
+                {c.instagram.text && <p className="mt-2 max-w-[520px] text-[15px] text-muted">{c.instagram.text}</p>}
+              </div>
+              <a href={c.contact.instagram} target="_blank" rel="noopener" className="btn btn-dark shrink-0 px-5 py-3"><InstagramIcon size={17} /> Zapratite nas</a>
+            </div>
+            <div className={`mt-8 grid grid-cols-2 gap-2 sm:gap-3 ${c.instagram.posts.length >= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+              {c.instagram.posts.map((src, i) => (
+                <a key={src + i} href={c.contact.instagram} target="_blank" rel="noopener" aria-label={`Objava ${i + 1} na Instagramu`} className="group relative block overflow-hidden rounded-[10px] bg-paper">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+                  <span className="absolute inset-0 grid place-items-center bg-navy/0 text-white opacity-0 transition group-hover:bg-navy/35 group-hover:opacity-100">
+                    <InstagramIcon size={30} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
+  );
+}
+
+function igHandle(url: string) {
+  const m = url.match(/instagram\.com\/([^/?#]+)/i);
+  return m ? "@" + m[1] : "Instagram";
+}
+
+function InstagramIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </svg>
   );
 }

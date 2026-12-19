@@ -27,6 +27,8 @@ npm install
 npm run dev
 ```
 
+Pokreni `npm run typecheck` za proveru TypeScript tipova bez generisanja JavaScript fajlova.
+
 ## Produkcija
 - Supabase projekat: `kywmzlqiigponyovjsra` (eu-north-1)
 - Vercel projekat: `mivi-shop` (tim fatih-1fa6), funkcije u `arn1`

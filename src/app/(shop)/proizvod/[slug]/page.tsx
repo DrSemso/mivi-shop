@@ -6,6 +6,7 @@ import { getGroups, getProductBySlug, getProducts } from "@/lib/data";
 import { ProductCard } from "@/components/product-card";
 import { Price } from "@/components/price";
 import { AddToCart } from "@/components/add-to-cart";
+import { MetaViewContent } from "@/components/meta-pixel";
 import { Gallery } from "@/components/gallery";
 import { SizeChartTable } from "@/components/size-chart";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
@@ -52,6 +53,7 @@ export default async function Page({ params }: P) {
 
   return (
     <div className="container-x py-8">
+      <MetaViewContent id={p.id} title={p.title} price={Number(p.price)} />
       <JsonLd
         data={[
           {

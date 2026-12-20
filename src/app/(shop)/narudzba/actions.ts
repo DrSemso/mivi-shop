@@ -7,6 +7,7 @@ import { shippingFor } from "@/lib/format";
 import { sendOrderEmails } from "@/lib/email";
 import { normalize } from "@/lib/data";
 import type { Order, Product } from "@/lib/types";
+import { sendMetaEvent } from "@/lib/meta-capi";
 
 export type OrderInput = {
   email: string;
@@ -22,7 +23,7 @@ export type OrderInput = {
 
 type Field = Exclude<keyof OrderInput, "lines" | "save">;
 export type OrderResult =
-  | { ok: true; number: number }
+  | { ok: true; number: number; total: number }
   | { ok: false; error: string; fields?: Partial<Record<Field, string>>; stock?: Record<string, number> };
 
 export async function placeOrder(input: OrderInput): Promise<OrderResult> {
@@ -88,5 +89,17 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   } catch (e) {
     console.error("order email", e);
   }
-  return { ok: true, number: order.number };
+  const [firstName, ...rest] = v.full_name.split(/\s+/);
+  const purchase = {
+    name: "Purchase" as const,
+    id: `purchase-${order.number}`,
+    data: {
+      currency: "RSD", value: total, order_id: String(order.number), content_type: "product",
+      content_ids: [...new Set(items.map((i) => i.product_id))], num_items: items.reduce((n, i) => n + i.quantity, 0),
+      contents: items.map((i) => ({ id: i.product_id, quantity: i.quantity, item_price: i.price })),
+    },
+    user: { email: v.email, phone: v.phone, city: v.city, zip: v.postal_code, firstName, lastName: rest.join(" "), externalId: v.email },
+  };
+  await sendMetaEvent(purchase); // čeka se (do 4 s) jer posle odgovora Vercel može da ugasi funkciju
+  return { ok: true, number: order.number, total };
 }

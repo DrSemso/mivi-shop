@@ -5,6 +5,7 @@ import { JsonLd, siteJsonLd } from "@/lib/seo";
 import { getContent } from "@/lib/content";
 import { AdminBar } from "@/components/admin-bar";
 import { isDemo } from "@/lib/env";
+import { MetaPixel } from "@/components/meta-pixel";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const { contact } = await getContent();
@@ -16,6 +17,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <main>{children}</main>
       <Footer />
       <AddedToCart />
+      <MetaPixel />
     </>
   );
 }

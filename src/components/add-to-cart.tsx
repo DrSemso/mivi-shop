@@ -5,6 +5,7 @@ import { Ruler } from "lucide-react";
 import { useCart } from "./cart";
 import { SizeChartTable } from "./size-chart";
 import type { Product } from "@/lib/types";
+import { metaTrack } from "./meta-pixel";
 
 // Izbor veličine dugmićima (precrtano kad nema na stanju), tabela mera tog modela i dodavanje u korpu.
 export function AddToCart({ p }: { p: Product }) {
@@ -19,6 +20,7 @@ export function AddToCart({ p }: { p: Product }) {
     if (!chosen) return setError("Izaberite veličinu.");
     setError(null);
     add({ id: p.id, slug: p.slug, title: p.title, size: chosen.label, price: p.price, image: p.images[0] ?? null, maxQty: chosen.stock });
+    metaTrack("AddToCart", { content_ids: [p.id], content_type: "product", content_name: p.title, value: Number(p.price), currency: "RSD", contents: [{ id: p.id, quantity: 1, item_price: Number(p.price) }] });
   }
 
   return (

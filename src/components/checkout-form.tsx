@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { metaTrack } from "./meta-pixel";
 import { useCart } from "./cart";
 import { placeOrder, type OrderInput } from "@/app/(shop)/narudzba/actions";
 import { money, shippingFor } from "@/lib/format";
@@ -15,6 +16,15 @@ export function CheckoutForm({ prefill, signedIn }: { prefill: Prefill; signedIn
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !lines.length) return;
+    started.current = true;
+    metaTrack("InitiateCheckout", {
+      content_ids: [...new Set(lines.map((l) => l.id))], content_type: "product", currency: "RSD", value: subtotal,
+      num_items: lines.reduce((s, l) => s + l.quantity, 0), contents: lines.map((l) => ({ id: l.id, quantity: l.quantity, item_price: l.price })),
+    });
+  }, [lines, subtotal]);
 
   if (!lines.length) {
     return (
@@ -40,6 +50,12 @@ export function CheckoutForm({ prefill, signedIn }: { prefill: Prefill; signedIn
     const res = await placeOrder(input);
     setBusy(false);
     if (res.ok) {
+      // Isti event_id kao serverski Purchase (narudzba/actions.ts), da Meta računa jednu kupovinu.
+      metaTrack("Purchase", {
+        content_ids: [...new Set(lines.map((l) => l.id))], content_type: "product", currency: "RSD", value: res.total,
+        num_items: lines.reduce((s, l) => s + l.quantity, 0), contents: lines.map((l) => ({ id: l.id, quantity: l.quantity, item_price: l.price })),
+        order_id: String(res.number),
+      }, `purchase-${res.number}`);
       clear();
       router.push(`/narudzba/hvala?broj=${res.number}`);
       return;

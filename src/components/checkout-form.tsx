@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { metaTrack } from "./meta-pixel";
+import { purchaseEventId, trackingOn, visitorId } from "@/lib/tracking";
 import { useCart } from "./cart";
 import { placeOrder, type OrderInput } from "@/app/(shop)/narudzba/actions";
 import { money, shippingFor } from "@/lib/format";
@@ -46,6 +47,7 @@ export function CheckoutForm({ prefill, signedIn }: { prefill: Prefill; signedIn
       email: get("email"), full_name: get("full_name"), phone: get("phone"), address: get("address"),
       city: get("city"), postal_code: get("postal_code"), note: get("note"), save: f.get("save") === "on",
       lines: lines.map((l) => ({ id: l.id, size: l.size, quantity: l.quantity })),
+      visitor_id: visitorId(),
     };
     const res = await placeOrder(input);
     setBusy(false);
@@ -55,7 +57,7 @@ export function CheckoutForm({ prefill, signedIn }: { prefill: Prefill; signedIn
         content_ids: [...new Set(lines.map((l) => l.id))], content_type: "product", currency: "RSD", value: res.total,
         num_items: lines.reduce((s, l) => s + l.quantity, 0), contents: lines.map((l) => ({ id: l.id, quantity: l.quantity, item_price: l.price })),
         order_id: String(res.number),
-      }, `purchase-${res.number}`);
+      }, trackingOn ? purchaseEventId(res.number) : `purchase-${res.number}`);
       clear();
       router.push(`/narudzba/hvala?broj=${res.number}`);
       return;

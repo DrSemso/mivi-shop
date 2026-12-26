@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { isDemo } from "@/lib/env";
 import { getSession } from "@/lib/auth";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
@@ -8,6 +9,8 @@ import { sendOrderEmails } from "@/lib/email";
 import { normalize } from "@/lib/data";
 import type { Order, Product } from "@/lib/types";
 import { sendMetaEvent } from "@/lib/meta-capi";
+import { trackingOn } from "@/lib/tracking";
+import { reportOrder } from "@/lib/tracking-server";
 
 export type OrderInput = {
   email: string;
@@ -19,9 +22,11 @@ export type OrderInput = {
   note: string;
   save: boolean;
   lines: { id: string; size: string; quantity: number }[];
+  /** Oznaka posetioca za merenje; null bez saglasnosti. */
+  visitor_id?: string | null;
 };
 
-type Field = Exclude<keyof OrderInput, "lines" | "save">;
+type Field = Exclude<keyof OrderInput, "lines" | "save" | "visitor_id">;
 export type OrderResult =
   | { ok: true; number: number; total: number }
   | { ok: false; error: string; fields?: Partial<Record<Field, string>>; stock?: Record<string, number> };
@@ -88,6 +93,11 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
     await sendOrderEmails(order as Order, items);
   } catch (e) {
     console.error("order email", e);
+  }
+  if (trackingOn) {
+    const visitorId = typeof input.visitor_id === "string" ? input.visitor_id.slice(0, 40) : null;
+    after(() => reportOrder({ number: order.number, total, visitorId, customer: v, items }));
+    return { ok: true, number: order.number, total };
   }
   const [firstName, ...rest] = v.full_name.split(/\s+/);
   const purchase = {

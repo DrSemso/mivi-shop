@@ -31,3 +31,13 @@ npm run dev
 - Supabase projekat: `kywmzlqiigponyovjsra` (eu-north-1)
 - Vercel projekat: `mivi-shop` (tim fatih-1fa6), funkcije u `arn1`
 - `SUPABASE_SERVICE_ROLE_KEY` se unosi ručno u Vercel (Settings → Environment Variables), nikad u kod.
+
+## Merenje oglasa
+Podrazumevano rade Meta Pixel, Conversions API (`src/lib/meta-capi.ts`) i GA4, bez pitanja za kolačiće.
+
+Kad se podese `NEXT_PUBLIC_PRACENJE_URL`, `NEXT_PUBLIC_PRACENJE_KEY` i `PRACENJE_TAJNI_KLJUC` (tajni ključ, samo na serveru), prelazi se na alat za praćenje konverzija:
+- pojavljuju se traka za kolačiće i politika privatnosti; piksel, GA4 i alat rade tek posle pristanka
+- događaje i kupovine Meti šalje alat umesto `/api/meta` i `meta-capi.ts`, sa istim ID-jem kao piksel, pa ih Meta broji jednom
+- greška u merenju ne utiče na kupovinu
+
+Povratak na staro: obrisati te tri promenljive i ponovo objaviti sajt.

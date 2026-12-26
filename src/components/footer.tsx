@@ -3,6 +3,8 @@ import { Logo } from "./logo";
 import { shop } from "@/shop.config";
 import { getGroups } from "@/lib/data";
 import { getContent } from "@/lib/content";
+import { trackingOn } from "@/lib/tracking";
+import { CookieSettings } from "./cookie-consent";
 
 export async function Footer() {
   const [{ ages }, c] = await Promise.all([getGroups(), getContent()]);
@@ -30,6 +32,8 @@ export async function Footer() {
             <li><Link href="/vodic-za-velicine" className="hover:underline">Vodič za veličine</Link></li>
             <li><Link href="/cesta-pitanja" className="hover:underline">Česta pitanja</Link></li>
             <li><Link href="/nalog" className="hover:underline">Moj nalog</Link></li>
+            {trackingOn && <li><Link href="/politika-privatnosti" className="hover:underline">Politika privatnosti</Link></li>}
+            {trackingOn && <li><CookieSettings /></li>}
           </ul>
         </div>
         <div>

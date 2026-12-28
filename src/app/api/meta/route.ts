@@ -14,3 +14,23 @@ export async function POST(req: Request) {
   after(() => sendMetaEvent({ name, id: b.id!, url, data }));
   return NextResponse.json({ ok: true });
 }
+
+// Privremena provera (28. dec): da li CAPI token ima pristup Pixelu. Ne vraća token ni podatke kupaca.
+export async function GET(req: Request) {
+  if (new URL(req.url).searchParams.get("check") !== "1") return NextResponse.json({ ok: false }, { status: 404 });
+  const id = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const token = process.env.META_CAPI_TOKEN;
+  if (!id || !token) return NextResponse.json({ ok: false, reason: "nema podesavanja" });
+  const res = await fetch(`https://graph.facebook.com/v22.0/${id}/events?access_token=${encodeURIComponent(token)}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ data: [], validate_only: true }),
+  }).catch(() => null);
+  const info = await fetch(`https://graph.facebook.com/v22.0/${id}?fields=id,name&access_token=${encodeURIComponent(token)}`).catch(() => null);
+  const j = info ? await info.json().catch(() => ({})) : {};
+  return NextResponse.json({
+    pixel: id,
+    tokenTest: res ? { status: res.status, body: (await res.text()).slice(0, 300) } : "fetch failed",
+    pixelInfo: { status: info?.status, name: j?.name, error: j?.error ? { code: j.error.code, message: j.error.message } : undefined },
+  }, { headers: { "cache-control": "no-store" } });
+}

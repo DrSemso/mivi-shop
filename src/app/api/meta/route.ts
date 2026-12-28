@@ -24,7 +24,8 @@ export async function GET(req: Request) {
   const res = await fetch(`https://graph.facebook.com/v22.0/${id}/events?access_token=${encodeURIComponent(token)}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ data: [], validate_only: true }),
+    // Događaj star 30 dana Meta odbija tek POSLE provere prava, pa ništa ne ulazi u statistiku.
+    body: JSON.stringify({ data: [{ event_name: "PageView", event_time: Math.floor(Date.now() / 1000) - 30 * 86400, action_source: "website", event_source_url: "https://mivi.rs/", user_data: { client_user_agent: "check" } }] }),
   }).catch(() => null);
   const info = await fetch(`https://graph.facebook.com/v22.0/${id}?fields=id,name&access_token=${encodeURIComponent(token)}`).catch(() => null);
   const j = info ? await info.json().catch(() => ({})) : {};

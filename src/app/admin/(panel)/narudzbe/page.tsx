@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: P) {
             {orders.map((o) => (
               <tr key={o.id} className="border-t border-line">
                 <td className="p-3"><Link href={`/admin/narudzbe/${o.id}`} className="font-semibold hover:text-accent">#{o.number}</Link></td>
-                <td className="p-3">{o.full_name}<span className="block text-[12.5px] text-muted">{o.phone}</span></td>
+                <td className="p-3"><Link href={`/admin/narudzbe/${o.id}`} className="hover:text-accent">{o.full_name}</Link><span className="block text-[12.5px] text-muted">{o.phone}</span></td>
                 <td className="p-3">{o.city}</td>
                 <td className="p-3 whitespace-nowrap">{date(o.created_at)}</td>
                 <td className="p-3 whitespace-nowrap">{money(Number(o.total))}</td>
